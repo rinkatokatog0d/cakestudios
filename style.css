@@ -162,3 +162,5 @@ h1 em,h2 em{font-style:normal;color:var(--pink)}
   .footer{padding:22px 0;gap:15px;flex-wrap:wrap}.footer>span{order:3;width:100%}.footer-links{margin-left:auto;gap:13px}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{transition:none!important;animation:none!important}}
+
+.nav a[href="portal.html"]{color:var(--pink)}
