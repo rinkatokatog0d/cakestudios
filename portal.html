@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#171217">
+<meta name="description" content="Manage your Cake Studios projects and support tickets."><title>Client Portal — Cake Studios</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="portal.css"><script src="portal-config.js"></script><script type="module" src="portal.js"></script>
+</head>
+<body>
+<header class="top"><a class="brand" href="index.html"><b>C<span>✳</span></b> cake<span>studios</span></a><a href="index.html">← Back to website</a></header>
+<main class="shell">
+<section class="intro"><small>✳ CAKE STUDIOS / CLIENT AREA</small><h1>Your projects.<br><em>One place.</em></h1><p>Open a ticket, share the details and keep every update in one private conversation. No Discord account needed.</p><div class="points">✳ Private conversations<br>✳ Project updates<br>✳ Ticket history</div></section>
+<section class="panel" aria-live="polite">
+<div id="config-warning" class="warning hidden">Portal setup isn't finished yet. Follow <b>SUPABASE-SETUP.md</b> in the project.</div>
+<div id="auth-view"><small>WELCOME</small><h2 id="auth-title">Sign in</h2><p id="auth-subtitle" class="muted">Pick up where your project left off.</p>
+<div class="tabs"><button id="login-tab" class="active">Sign in</button><button id="signup-tab">Create account</button></div>
+<form id="auth-form"><label id="name-wrap" class="hidden">Your name<input id="full-name" autocomplete="name" maxlength="80" placeholder="Your name"></label><label>Email address<input id="email" type="email" autocomplete="email" required placeholder="you@example.com"></label><label>Password<input id="password" type="password" minlength="8" autocomplete="current-password" required placeholder="At least 8 characters"></label><button class="primary" id="auth-submit">Sign in ↗</button></form>
+<button class="link" id="forgot">Forgot password?</button><p id="auth-message" class="feedback"></p><p class="fine">Create an account with an email address. Discord is not required. Never share passwords or payment-card details in tickets.</p></div>
+<div id="app-view" class="hidden">
+<div class="app-head"><div><small>YOUR CLIENT SPACE</small><h2 id="welcome">Welcome back.</h2><p id="account-email" class="muted"></p></div><button id="signout" class="link">Sign out</button></div>
+<div id="customer-view"><div class="row"><div><h3>Your tickets</h3><p class="muted">Project requests and support conversations.</p></div><button id="new-ticket" class="primary small">New ticket +</button></div>
+<div id="ticket-list"></div>
+<section id="ticket-detail" class="hidden"></section>
+<section id="new-ticket-panel" class="hidden"><button id="cancel-ticket" class="link">← Cancel</button><h3>What can we help with?</h3><form id="ticket-form"><label>Department<select id="department"><option>Cake Developments</option><option>Cake Graphics</option><option>Cake Motion</option><option>Cake Digital</option><option>General</option></select></label><label>Subject<input id="subject" required maxlength="120" placeholder="A short title"></label><label>Tell us about it<textarea id="ticket-body" required maxlength="5000" rows="5" placeholder="Describe what you need, references and timeline…"></textarea></label><button class="primary">Submit ticket ↗</button></form></section></div>
+<div id="staff-view" class="hidden"><div class="row"><div><h3>Staff inbox</h3><p class="muted">All client conversations.</p></div><button id="refresh" class="link">Refresh ↻</button></div><div class="staff-grid"><div id="staff-list"></div><section id="staff-detail"><p class="muted">Choose a ticket to view the conversation.</p></section></div></div>
+</div></section></main>
+<footer>© <span id="year"></span> Cake Studios <span>Make. Create. Deliver. 🍓</span><a href="mailto:cake.studioshq@gmail.com">Need help?</a></footer>
+</body></html>
