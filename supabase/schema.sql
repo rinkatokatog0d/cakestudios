@@ -53,6 +53,7 @@ revoke all on function private.is_cake_staff() from public, anon;
 revoke all on function private.can_access_ticket(uuid) from public, anon;
 revoke all on function public.is_cake_staff() from public, anon;
 grant usage on schema private to authenticated;
+grant execute on function private.is_cake_staff() to authenticated;
 grant execute on function private.can_access_ticket(uuid) to authenticated;
 grant execute on function public.is_cake_staff() to authenticated;
 
