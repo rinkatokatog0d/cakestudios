@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://cakestudios.pages.dev/sitemap.xml
