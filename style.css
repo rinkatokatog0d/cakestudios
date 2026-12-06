@@ -1909,19 +1909,6 @@ h1 em, h2 em {
 
 
 /* Sticky Blurred Header, Top Scroll Progress Bar & Scroll-Reveal Motion */
-.scroll-progress {
-  position: fixed;
-  top: 0;
-  left: 0;
-  height: 2px;
-  width: 0%;
-  background: linear-gradient(90deg, var(--pink), var(--hot));
-  box-shadow: 0 0 12px var(--hot);
-  z-index: 60;
-  pointer-events: none;
-  transition: width 0.08s linear;
-}
-
 .topbar-wrap {
   position: sticky;
   top: 0;
