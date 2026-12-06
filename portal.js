@@ -1391,20 +1391,72 @@ if (!window.__CAKE_PORTAL_BOOTED__) {
   });
 
   $("#test-webhooks-btn")?.addEventListener("click", async () => {
-    if (!supabase || state.demoMode) {
-      notify("Preview mode: test ping simulated!", "info");
+    const btn = $("#test-webhooks-btn");
+    btn.disabled = true;
+    const allUrl = ($("#webhook-all")?.value || "").trim();
+    const gfxUrl = ($("#webhook-gfx")?.value || "").trim();
+
+    if (!allUrl && !gfxUrl) {
+      notify("Paste at least one Discord Webhook URL first.", "error");
+      btn.disabled = false;
       return;
     }
-    const { error } = await supabase.functions.invoke("ticket-notify", {
-      body: {
-        id: "TEST-0000",
-        department: "Cake Graphics",
-        subject: "Test Order Alert from Cake Studios Portal",
-        preview_body: "Your Discord Webhook integration is active!"
+
+    if (!supabase || state.demoMode) {
+      notify("Preview mode: test ping simulated!", "info");
+      btn.disabled = false;
+      return;
+    }
+
+    try {
+      // Auto-save entered URLs first so studio_settings is up to date
+      const { error: saveErr } = await supabase.from("studio_settings").upsert([
+        { key: "discord_webhook_all", value: allUrl },
+        { key: "discord_webhook_gfx_motion", value: gfxUrl }
+      ], { onConflict: "key" });
+      if (saveErr) throw saveErr;
+
+      const { data, error } = await supabase.functions.invoke("ticket-notify", {
+        body: {
+          id: "TEST-0000",
+          department: "Cake Graphics",
+          subject: "Test Order Alert from Cake Studios Portal",
+          preview_body: "Your Discord Webhook integration is active!"
+        }
+      });
+
+      if (!error && data && data.discordSent > 0) {
+        notify(`Test ping delivered to ${data.discordSent} Discord webhook(s) via Edge Function!`, "success");
+      } else {
+        // Fallback: test Discord webhook directly from browser if Edge Function isn't deployed yet
+        let directCount = 0;
+        const targets = [allUrl, gfxUrl].filter((u) => u.startsWith("https://"));
+        for (const u of targets) {
+          const res = await fetch(u, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              username: "Cake Studios Portal",
+              embeds: [{
+                title: "Test Order Alert from Cake Studios Portal",
+                description: "Your Discord Webhook URL works! Deploy `ticket-notify` in Supabase Edge Functions so client tickets trigger this automatically.",
+                color: 16731533
+              }]
+            })
+          });
+          if (res.ok) directCount++;
+        }
+        if (directCount > 0) {
+          notify(`Direct test ping sent to Discord (${directCount} webhook)! Note: deploy 'ticket-notify' in Supabase Edge Functions so client tickets trigger it automatically.`, "success");
+        } else {
+          notify("Test ping failed: " + (error?.message || "Check that your Webhook URL is valid."), "error");
+        }
       }
-    });
-    if (error) notify("Test ping failed (deploy ticket-notify Edge Function first): " + error.message, "error");
-    else notify("Test alert dispatched to configured Discord webhooks!", "success");
+    } catch (err) {
+      notify("Test ping error: " + (err.message || "Make sure you ran the updated supabase/schema.sql first."), "error");
+    } finally {
+      btn.disabled = false;
+    }
   });
 
 }
