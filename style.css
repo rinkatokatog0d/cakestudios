@@ -1535,3 +1535,325 @@ h1 em, h2 em {
   background: linear-gradient(180deg, transparent 55%, rgba(9, 9, 14, 0.65) 100%);
   pointer-events: none;
 }
+
+
+/* Crisp Architectural UI Specimens (Zero AI Images) */
+.specimen-web,
+.specimen-portal,
+.specimen-brand,
+.specimen-discord {
+  background: radial-gradient(circle at 50% 25%, rgba(255, 77, 141, 0.12), #0A090F 72%);
+  padding: 24px;
+}
+
+.spec-browser {
+  width: min(760px, 94%);
+  background: #0E0D14;
+  border: 1px solid rgba(255, 143, 181, 0.25);
+  border-radius: 12px;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.7);
+  overflow: hidden;
+  transition: transform 0.35s ease, border-color 0.35s ease;
+}
+
+.work-card:hover .spec-browser,
+.work-card:hover .spec-ticket,
+.work-card:hover .spec-brand-box,
+.work-card:hover .spec-embed {
+  transform: translateY(-4px);
+  border-color: rgba(255, 77, 141, 0.55);
+}
+
+.spec-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 14px;
+  background: #14121C;
+  border-bottom: 1px solid var(--line);
+  font-size: 10px;
+}
+
+.spec-dots {
+  display: flex;
+  gap: 6px;
+}
+
+.spec-dots i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: rgba(255, 143, 181, 0.45);
+  display: block;
+}
+
+.spec-url {
+  color: var(--muted);
+  font-family: monospace;
+  font-size: 11px;
+}
+
+.spec-live {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: #6ee7b7;
+  font-weight: 700;
+  letter-spacing: 0.8px;
+}
+
+.spec-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #34d399;
+  box-shadow: 0 0 8px #34d399;
+}
+
+.spec-body {
+  padding: 26px 28px;
+  display: grid;
+  grid-template-columns: 1.2fr 0.8fr;
+  gap: 24px;
+  align-items: center;
+}
+
+.spec-kicker {
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 1.8px;
+  color: var(--pink);
+}
+
+.spec-left h4 {
+  font: 800 22px/1.2 "Manrope", sans-serif;
+  margin: 8px 0;
+  color: var(--cream);
+}
+
+.spec-left p {
+  font-size: 12px;
+  color: var(--muted);
+  line-height: 1.6;
+  margin: 0;
+}
+
+.spec-stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+
+.spec-stat {
+  background: #14121C;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  padding: 12px 10px;
+  text-align: center;
+}
+
+.spec-stat strong {
+  display: block;
+  font: 800 18px "Manrope", sans-serif;
+  color: var(--pink);
+}
+
+.spec-stat span {
+  font-size: 9px;
+  color: var(--muted);
+}
+
+.spec-ticket {
+  width: min(390px, 94%);
+  background: #0E0D14;
+  border: 1px solid rgba(255, 143, 181, 0.25);
+  border-radius: 12px;
+  padding: 18px;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
+  transition: transform 0.35s ease, border-color 0.35s ease;
+}
+
+.spec-ticket-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.spec-pill-live {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 9px;
+  font-weight: 700;
+  color: #6ee7b7;
+  background: rgba(52, 211, 153, 0.14);
+  padding: 4px 8px;
+  border-radius: 999px;
+}
+
+.spec-pill-live i {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #34d399;
+}
+
+.spec-pill-ok {
+  font-size: 9px;
+  font-weight: 700;
+  color: var(--pink);
+  background: rgba(255, 77, 141, 0.16);
+  padding: 4px 8px;
+  border-radius: 999px;
+}
+
+.spec-ticket-title {
+  font: 700 15px "Manrope", sans-serif;
+  color: var(--cream);
+}
+
+.spec-ticket-meta {
+  font-size: 11px;
+  color: var(--muted);
+  margin: 4px 0 14px;
+}
+
+.spec-msg-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.spec-avatar {
+  width: 26px;
+  height: 26px;
+  border-radius: 7px;
+  background: linear-gradient(135deg, var(--pink), var(--hot));
+  color: #160910;
+  font: 800 12px "Manrope", sans-serif;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.spec-bubble {
+  font-size: 11px;
+  color: #EADBE3;
+  background: #171420;
+  border: 1px solid var(--line);
+  padding: 8px 11px;
+  border-radius: 8px;
+}
+
+.spec-brand-box {
+  width: min(360px, 92%);
+  background: #0E0D14;
+  border: 1px solid rgba(255, 143, 181, 0.25);
+  border-radius: 12px;
+  padding: 20px;
+  text-align: center;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
+  transition: transform 0.35s ease, border-color 0.35s ease;
+}
+
+.spec-brand-logo {
+  width: 155px;
+  height: auto;
+  margin: 0 auto 16px;
+  display: block;
+}
+
+.spec-swatches {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+}
+
+.sw {
+  height: 36px;
+  border-radius: 7px;
+  background: var(--c);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  display: flex;
+  align-items: end;
+  justify-content: center;
+  padding-bottom: 4px;
+}
+
+.sw em {
+  font-style: normal;
+  font-size: 8px;
+  font-weight: 700;
+  color: #fff;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9);
+}
+
+.spec-embed {
+  width: min(390px, 94%);
+  background: #14131B;
+  border: 1px solid rgba(255, 143, 181, 0.22);
+  border-radius: 10px;
+  display: flex;
+  overflow: hidden;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
+  transition: transform 0.35s ease, border-color 0.35s ease;
+}
+
+.spec-embed-bar {
+  width: 4px;
+  background: var(--hot);
+  flex-shrink: 0;
+}
+
+.spec-embed-content {
+  padding: 16px;
+  flex: 1;
+}
+
+.spec-embed-bot {
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--pink);
+  margin-bottom: 6px;
+}
+
+.spec-embed-bot span {
+  background: #5865F2;
+  color: #fff;
+  font-size: 8px;
+  padding: 2px 5px;
+  border-radius: 4px;
+  margin-left: 5px;
+}
+
+.spec-embed-title {
+  font: 700 14px "Manrope", sans-serif;
+  color: var(--cream);
+  margin-bottom: 12px;
+}
+
+.spec-embed-fields {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.spec-embed-fields small {
+  display: block;
+  font-size: 9px;
+  color: var(--muted);
+}
+
+.spec-embed-fields b {
+  font-size: 12px;
+  color: var(--cream);
+}
+
+@media (max-width: 720px) {
+  .spec-body {
+    grid-template-columns: 1fr;
+    padding: 18px;
+  }
+}
