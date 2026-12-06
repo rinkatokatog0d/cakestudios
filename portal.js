@@ -35,7 +35,7 @@ if (!window.__CAKE_PORTAL_BOOTED__) {
         id: "demo-tkt-101",
         user_id: "demo-client-uuid",
         department: "Cake Developments",
-        subject: "Custom Minecraft SMP Core Plugin + Web Status Portal",
+        subject: "Custom SaaS Dashboard + Automated Webhook Pipeline",
         status: "in_progress",
         created_at: "2026-12-03T11:20:00Z",
         updated_at: "2026-12-05T09:45:00Z"
@@ -53,7 +53,7 @@ if (!window.__CAKE_PORTAL_BOOTED__) {
         id: "demo-tkt-103",
         user_id: "demo-client-2",
         department: "Cake Motion",
-        subject: "60s Server Trailer Edit with Custom Sound Design",
+        subject: "60s Product Launch Trailer with Custom Sound Design",
         status: "open",
         created_at: "2026-12-05T08:00:00Z",
         updated_at: "2026-12-05T08:00:00Z"
@@ -74,14 +74,14 @@ if (!window.__CAKE_PORTAL_BOOTED__) {
           id: "m-1",
           ticket_id: "demo-tkt-101",
           author_id: "demo-client-uuid",
-          body: "Hey Cake Developments team! We need a lightweight Paper 1.21 core plugin for rank syncing and a clean status widget for our site. Target launch is next Friday.",
+          body: "Hey Cake Developments team! We need a custom client dashboard with role-based access and an automated status webhook for our platform. Target launch is next Friday.",
           created_at: "2026-12-03T11:20:00Z"
         },
         {
           id: "m-2",
           ticket_id: "demo-tkt-101",
           author_id: "demo-staff-uuid",
-          body: "Welcome! We reviewed your brief and scoped the Paper 1.21 hook + REST status endpoint. Milestone 1 build is underway and we'll share a staging jar here tomorrow.",
+          body: "Welcome! We reviewed your brief and scoped the Supabase RLS schema + REST webhook endpoint. Milestone 1 build is underway and we'll share a staging link here tomorrow.",
           created_at: "2026-12-05T09:45:00Z"
         }
       ],
@@ -99,7 +99,7 @@ if (!window.__CAKE_PORTAL_BOOTED__) {
           id: "m-4",
           ticket_id: "demo-tkt-103",
           author_id: "demo-client-2",
-          body: "We have 12 minutes of ReplayMod footage captured at 60fps. Looking for a tight 60-second hype trailer cut for YouTube Shorts and TikTok.",
+          body: "We have raw 4K product captures and voiceover stems ready. Looking for a tight 60-second launch trailer cut for YouTube Shorts and Reels.",
           created_at: "2026-12-05T08:00:00Z"
         }
       ],
