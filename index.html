@@ -41,7 +41,9 @@
   </header>
 
   <main>
-    <section class="hero section-wrap" id="home">
+    <div class="hero-backdrop-wrap">
+      <canvas id="hero-canvas" class="hero-canvas" aria-hidden="true"></canvas>
+      <section class="hero section-wrap" id="home">
       <div class="hero-copy">
         <div class="eyebrow"><span class="pulse"></span> INDEPENDENT DIGITAL CREATIVE AGENCY</div>
         <h1>Sharp ideas<br>engineered to<br><span class="pink-text">stand out.</span></h1>
@@ -77,6 +79,7 @@
         <div class="art-caption">OBSIDIAN EDITION<br><b>BUILT WITH PRECISION</b></div>
       </div>
     </section>
+    </div>
 
     <div class="ticker" aria-label="Make, create, deliver">
       <div>MAKE <span>✳</span> CREATE <span>✳</span> DELIVER <span>✳</span> CAKE DEVELOPMENTS <span>✳</span> CAKE GRAPHICS <span>✳</span> CAKE MOTION <span>✳</span> CAKE DIGITAL <span>✳</span></div>
@@ -134,75 +137,58 @@
         </div>
         <div class="work-grid">
           <article class="work-card work-wide">
-            <div class="work-visual visual-pink">
-              <div class="mock-window">
-                <div class="mock-bar"><i></i><i></i><i></i></div>
-                <div class="mock-content">
-                  <span>MAKE. CREATE.<br><b>DELIVER.</b></span>
-                  <div class="mock-pill">Cloudflare Edge ↗</div>
-                </div>
-              </div>
+            <div class="work-visual work-photo">
+              <img src="assets/showcase-web.jpg" alt="Cake Studios flagship web platform and analytics UI" loading="lazy">
+              <div class="work-photo-sheen"></div>
             </div>
             <div class="work-info">
               <div>
-                <h3>Cake Studios Flagship &amp; Edge Platform</h3>
-                <p>Obsidian design language, responsive architecture, and automated Cloudflare Pages deployment pipeline</p>
+                <h3>Cake Studios Flagship &amp; Web Systems</h3>
+                <p>Full-stack web platforms, custom dashboards, and global Cloudflare Edge deployment</p>
               </div>
-              <span class="work-type">LIVE PLATFORM</span>
+              <span class="work-type">CAKE DEVELOPMENTS</span>
             </div>
           </article>
 
           <article class="work-card">
-            <div class="work-visual visual-dark">
-              <div class="block-world">
-                <span>⌘</span>
-                <b>PRIVATE<br>PORTAL.</b>
-                <small>SUPABASE AUTH + RLS ENGINE</small>
-              </div>
+            <div class="work-visual work-photo">
+              <img src="assets/showcase-portal.jpg" alt="Cake Studios private client ticket portal interface" loading="lazy">
+              <div class="work-photo-sheen"></div>
             </div>
             <div class="work-info">
               <div>
-                <h3>Cake Studios Client Portal</h3>
-                <p>Row-Level Security ticket routing across all 4 divisions with a private staff command inbox</p>
+                <h3>Private Client Ticket &amp; Quote Portal</h3>
+                <p>Live Supabase Realtime threads, file uploads, and role-based division routing</p>
               </div>
-              <span class="work-type">LIVE SYSTEM</span>
+              <span class="work-type">CAKE DIGITAL</span>
             </div>
           </article>
 
           <article class="work-card">
-            <div class="work-visual visual-cream">
-              <div class="poster">
-                <small>CAKE STUDIOS / BRAND LAB</small>
-                <b>SHARP<br>BY<br><i>DESIGN.</i></b>
-                <span>OBSIDIAN &amp; STRAWBERRY — 01</span>
-              </div>
+            <div class="work-visual work-photo">
+              <img src="assets/showcase-brand.jpg" alt="Cake Studios obsidian and hot-pink brand identity kit" loading="lazy">
+              <div class="work-photo-sheen"></div>
             </div>
             <div class="work-info">
               <div>
-                <h3>Obsidian &amp; Strawberry Identity System</h3>
-                <p>High-contrast dark-mode palette, geometric typography, and modular vector brand assets</p>
+                <h3>Obsidian Brand &amp; Identity Systems</h3>
+                <p>High-contrast logos, creator kits, and print-ready visual identity suites</p>
               </div>
-              <span class="work-type">DESIGN SYSTEM</span>
+              <span class="work-type">CAKE GRAPHICS</span>
             </div>
           </article>
 
           <article class="work-card">
-            <div class="work-visual visual-launcher">
-              <div class="launcher-card">
-                <div class="launcher-top"><span>R.O.T.I AUTOMATION</span><span>✳</span></div>
-                <div class="launcher-body">
-                  <b>DISCORD<br><em>ARCHITECTURE.</em></b>
-                  <div class="launcher-line"></div>
-                  <small>AUTOMATED EMBEDS / ROLE ROUTING</small>
-                </div>
-              </div>
+            <div class="work-visual work-photo">
+              <img src="assets/showcase-motion.jpg" alt="Cake Studios motion editing and color grading suite" loading="lazy">
+              <div class="work-photo-sheen"></div>
             </div>
             <div class="work-info">
               <div>
-                <h3>Automated Discord &amp; Bot Architecture</h3>
-                <p>Custom studio community hub with R.O.T.I bot welcome embeds, division channels, and webhook pipelines</p>
+                <h3>Launch Trailers &amp; High-Retention Motion</h3>
+                <p>Color-graded launch edits, short-form reels, and custom sound design</p>
               </div>
-              <span class="work-type">LIVE INFRASTRUCTURE</span>
+              <span class="work-type">CAKE MOTION</span>
             </div>
           </article>
         </div>
@@ -327,11 +313,6 @@
       <a href="#home">Back to top ↑</a>
     </div>
   </footer>
-
-  <button type="button" id="bgm-toggle" class="bgm-toggle" aria-pressed="false" aria-label="Toggle background ambient audio">
-    <span class="bgm-bars" aria-hidden="true"><i></i><i></i><i></i></span>
-    <span id="bgm-label">BGM: MUTED</span>
-  </button>
 
   <script src="script.js"></script>
 </body>
