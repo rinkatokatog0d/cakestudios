@@ -1,30 +1,1447 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#171217">
-<meta name="description" content="Manage your Cake Studios projects and support tickets."><title>Client Portal — Cake Studios</title>
-<link rel="icon" href="favicon.svg" type="image/svg+xml">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="portal.css"><script src="portal-config.js"></script><script type="module" src="portal.js"></script>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b090d">
+  <meta name="description" content="Cake Studios Client Portal — Submit, track, and manage project tickets across Cake Developments, Cake Graphics, Cake Motion, and Cake Digital.">
+  <title>Client Portal — Cake Studios</title>
+  <link rel="icon" href="https://cakestudios.pages.dev/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-obsidian: #0b090d;
+      --bg-surface: #130f17;
+      --bg-card: #1a1420;
+      --bg-elevated: #231b2b;
+      --bg-input: #0e0b11;
+      --cream: #fff5f8;
+      --cream-soft: #eadbe3;
+      --muted: #a899a3;
+      --strawberry: #ff8fb5;
+      --hot-pink: #e85d91;
+      --pink-glow: rgba(232, 93, 145, 0.24);
+      --line: rgba(255, 240, 245, 0.11);
+      --line-strong: rgba(255, 143, 181, 0.34);
+      --status-open-bg: rgba(232, 93, 145, 0.18);
+      --status-open-fg: #ffb3cd;
+      --status-prog-bg: rgba(245, 166, 35, 0.18);
+      --status-prog-fg: #ffd48a;
+      --status-closed-bg: rgba(52, 211, 153, 0.16);
+      --status-closed-fg: #9ef0c9;
+      --danger-bg: rgba(244, 63, 94, 0.16);
+      --danger-fg: #fda4af;
+      --radius-lg: 18px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+      --max-w: 1220px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      background-color: var(--bg-obsidian);
+      background-image:
+        radial-gradient(ellipse 55% 45% at 12% 14%, rgba(232, 93, 145, 0.16), transparent 70%),
+        radial-gradient(ellipse 45% 40% at 88% 82%, rgba(163, 48, 96, 0.14), transparent 70%);
+      color: var(--cream);
+      font-family: "DM Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    button, input, textarea, select {
+      font: inherit;
+      color: inherit;
+    }
+
+    button:focus-visible,
+    a:focus-visible,
+    input:focus-visible,
+    textarea:focus-visible,
+    select:focus-visible {
+      outline: 2px solid var(--strawberry);
+      outline-offset: 2px;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* Top Navigation Bar */
+    .topbar {
+      height: 80px;
+      width: min(var(--max-w), calc(100% - 48px));
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--line);
+      gap: 16px;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      font-family: "Manrope", sans-serif;
+      font-weight: 800;
+      font-size: 20px;
+      letter-spacing: -0.7px;
+      color: var(--cream);
+    }
+
+    .brand-logo-img {
+      width: 36px;
+      height: 36px;
+      object-fit: contain;
+      border-radius: 10px;
+      display: block;
+    }
+
+    .brand-mark-fallback {
+      width: 36px;
+      height: 36px;
+      border-radius: 11px;
+      background: linear-gradient(135deg, var(--strawberry), var(--hot-pink));
+      color: #1f0d16;
+      display: grid;
+      place-items: center;
+      font-family: "Manrope", sans-serif;
+      font-weight: 800;
+      font-size: 18px;
+      position: relative;
+      box-shadow: 0 8px 20px rgba(232, 93, 145, 0.3);
+    }
+
+    .brand-mark-fallback span {
+      font-size: 9px;
+      position: absolute;
+      right: 4px;
+      top: 3px;
+    }
+
+    .brand-word span {
+      font-weight: 500;
+      color: var(--cream-soft);
+      opacity: 0.78;
+    }
+
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .conn-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: rgba(255, 245, 248, 0.04);
+      border: 1px solid var(--line);
+      font-size: 11px;
+      color: var(--cream-soft);
+      letter-spacing: 0.3px;
+    }
+
+    .conn-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #34d399;
+      box-shadow: 0 0 10px #34d399;
+    }
+
+    .conn-dot.demo {
+      background: var(--strawberry);
+      box-shadow: 0 0 10px var(--strawberry);
+    }
+
+    .back-link {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--cream-soft);
+      padding: 9px 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.02);
+      transition: border-color 0.2s, color 0.2s, transform 0.2s;
+    }
+
+    .back-link:hover {
+      border-color: var(--line-strong);
+      color: var(--strawberry);
+      transform: translateY(-1px);
+    }
+
+    /* Main Layout */
+    .shell {
+      width: min(var(--max-w), calc(100% - 48px));
+      min-height: calc(100vh - 155px);
+      margin: 0 auto;
+      padding: 52px 0 72px;
+      display: grid;
+      grid-template-columns: 0.82fr 1.18fr;
+      gap: 56px;
+      align-items: start;
+    }
+
+    .shell.expanded-app {
+      grid-template-columns: 1fr;
+      gap: 32px;
+    }
+
+    /* Intro Left Column */
+    .intro {
+      position: sticky;
+      top: 36px;
+      padding-top: 12px;
+    }
+
+    .shell.expanded-app .intro {
+      display: none;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 2.2px;
+      text-transform: uppercase;
+      color: var(--strawberry);
+    }
+
+    .eyebrow-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--hot-pink);
+      box-shadow: 0 0 12px var(--hot-pink);
+    }
+
+    h1, h2, h3, h4 {
+      font-family: "Manrope", sans-serif;
+      letter-spacing: -0.03em;
+      margin-top: 0;
+    }
+
+    .intro h1 {
+      font-size: clamp(40px, 4.6vw, 62px);
+      line-height: 1.02;
+      margin: 20px 0 18px;
+      font-weight: 800;
+    }
+
+    .intro h1 em {
+      font-style: normal;
+      background: linear-gradient(120deg, var(--strawberry), var(--hot-pink));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .intro-lead {
+      font-size: 14px;
+      line-height: 1.85;
+      color: var(--muted);
+      max-width: 420px;
+      margin-bottom: 28px;
+    }
+
+    .dept-badges {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      max-width: 430px;
+      margin-bottom: 28px;
+    }
+
+    .dept-mini {
+      padding: 12px 14px;
+      border-radius: var(--radius-md);
+      background: rgba(26, 20, 32, 0.78);
+      border: 1px solid var(--line);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .dept-mini-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      color: var(--strawberry);
+    }
+
+    .dept-mini strong {
+      font-family: "Manrope", sans-serif;
+      font-size: 13px;
+      color: var(--cream);
+    }
+
+    .dept-mini span {
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .feature-points {
+      display: grid;
+      gap: 10px;
+      font-size: 12px;
+      color: var(--cream-soft);
+      padding-top: 18px;
+      border-top: 1px solid var(--line);
+      max-width: 430px;
+    }
+
+    .feature-points div {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .feature-points i {
+      font-style: normal;
+      color: var(--strawberry);
+      font-size: 13px;
+    }
+
+    /* Main Panel Container */
+    .panel {
+      background: linear-gradient(155deg, rgba(31, 23, 38, 0.95), rgba(18, 14, 23, 0.98));
+      border: 1px solid var(--line);
+      border-radius: var(--radius-lg);
+      padding: 34px;
+      box-shadow: 0 28px 90px rgba(4, 2, 7, 0.75);
+      min-width: 0;
+      position: relative;
+    }
+
+    .warning-banner {
+      padding: 13px 16px;
+      background: rgba(245, 158, 11, 0.14);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      color: #fde68a;
+      border-radius: var(--radius-sm);
+      font-size: 12px;
+      line-height: 1.6;
+      margin-bottom: 20px;
+    }
+
+    .toast-banner {
+      padding: 12px 16px;
+      border-radius: var(--radius-sm);
+      font-size: 12px;
+      line-height: 1.5;
+      margin-bottom: 18px;
+      border: 1px solid var(--line-strong);
+      background: rgba(232, 93, 145, 0.14);
+      color: var(--cream);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .toast-banner.error {
+      background: var(--danger-bg);
+      border-color: rgba(244, 63, 94, 0.4);
+      color: var(--danger-fg);
+    }
+
+    .toast-banner.success {
+      background: var(--status-closed-bg);
+      border-color: rgba(52, 211, 153, 0.4);
+      color: var(--status-closed-fg);
+    }
+
+    /* Auth View */
+    .auth-header h2 {
+      font-size: 30px;
+      margin: 10px 0 6px;
+      font-weight: 800;
+    }
+
+    .muted {
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.65;
+      margin: 0;
+    }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      padding: 4px;
+      background: var(--bg-input);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      margin: 22px 0;
+    }
+
+    .tabs button {
+      border: 0;
+      background: none;
+      color: var(--muted);
+      border-radius: 7px;
+      padding: 11px 14px;
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 600;
+      transition: background 0.2s, color 0.2s;
+    }
+
+    .tabs button.active {
+      background: linear-gradient(135deg, rgba(232, 93, 145, 0.28), rgba(255, 143, 181, 0.18));
+      color: var(--cream);
+      box-shadow: inset 0 0 0 1px rgba(255, 143, 181, 0.32);
+    }
+
+    .form-grid {
+      display: grid;
+      gap: 16px;
+    }
+
+    .field-label {
+      display: grid;
+      gap: 7px;
+      color: var(--cream-soft);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.2px;
+    }
+
+    .input,
+    .textarea,
+    .select {
+      width: 100%;
+      min-width: 0;
+      background: var(--bg-input);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-sm);
+      color: var(--cream);
+      padding: 13px 14px;
+      font-size: 13px;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .input:focus,
+    .textarea:focus,
+    .select:focus {
+      border-color: var(--strawberry);
+      box-shadow: 0 0 0 3px rgba(255, 143, 181, 0.14);
+    }
+
+    .textarea {
+      resize: vertical;
+      line-height: 1.65;
+    }
+
+    .select {
+      color-scheme: dark;
+      cursor: pointer;
+    }
+
+    .input::placeholder,
+    .textarea::placeholder {
+      color: #6f626b;
+    }
+
+    .btn-primary {
+      width: 100%;
+      padding: 14px 18px;
+      border: 0;
+      border-radius: var(--radius-sm);
+      background: linear-gradient(135deg, var(--strawberry), var(--hot-pink));
+      color: #1e0d15;
+      font-family: "Manrope", sans-serif;
+      font-weight: 800;
+      font-size: 13px;
+      cursor: pointer;
+      transition: transform 0.18s, filter 0.18s, opacity 0.18s;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      transform: translateY(-1px);
+      filter: brightness(1.06);
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .btn-primary.small {
+      width: auto;
+      padding: 10px 16px;
+      font-size: 12px;
+      white-space: nowrap;
+    }
+
+    .btn-secondary {
+      padding: 10px 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.03);
+      color: var(--cream-soft);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: border-color 0.2s, color 0.2s, background 0.2s;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn-secondary:hover {
+      border-color: var(--line-strong);
+      color: var(--strawberry);
+      background: rgba(255, 143, 181, 0.06);
+    }
+
+    .btn-link {
+      border: 0;
+      background: none;
+      color: var(--cream-soft);
+      padding: 8px 0;
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 500;
+      transition: color 0.2s;
+    }
+
+    .btn-link:hover {
+      color: var(--strawberry);
+    }
+
+    .auth-actions-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: 8px;
+    }
+
+    .feedback {
+      font-size: 12px;
+      line-height: 1.6;
+      color: var(--strawberry);
+      min-height: 18px;
+      margin: 10px 0 0;
+    }
+
+    .fine-print {
+      font-size: 11px;
+      line-height: 1.7;
+      color: var(--muted);
+      margin-top: 18px;
+      padding-top: 16px;
+      border-top: 1px solid var(--line);
+    }
+
+    .demo-box {
+      margin-top: 18px;
+      padding: 14px 16px;
+      border-radius: var(--radius-md);
+      background: rgba(255, 143, 181, 0.06);
+      border: 1px dashed rgba(255, 143, 181, 0.28);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .demo-box-copy strong {
+      display: block;
+      font-size: 12px;
+      color: var(--cream);
+      margin-bottom: 2px;
+    }
+
+    .demo-box-copy span {
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .demo-btns {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* Authenticated Workspace Header */
+    .app-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 16px;
+      border-bottom: 1px solid var(--line);
+      padding-bottom: 22px;
+      margin-bottom: 24px;
+      flex-wrap: wrap;
+    }
+
+    .app-head h2 {
+      font-size: 26px;
+      margin: 8px 0 4px;
+    }
+
+    .app-head-controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .role-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 1.1px;
+      text-transform: uppercase;
+      padding: 6px 11px;
+      border-radius: 999px;
+      background: rgba(255, 143, 181, 0.14);
+      color: var(--strawberry);
+      border: 1px solid rgba(255, 143, 181, 0.3);
+    }
+
+    /* Stats Bar */
+    .kpi-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+
+    .kpi-card {
+      background: var(--bg-input);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+    }
+
+    .kpi-card small {
+      display: block;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 1.2px;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .kpi-card strong {
+      font-family: "Manrope", sans-serif;
+      font-size: 24px;
+      font-weight: 800;
+      color: var(--cream);
+    }
+
+    /* Toolbar & Filters */
+    .toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+    }
+
+    .toolbar-title h3 {
+      font-size: 19px;
+      margin: 0 0 3px;
+    }
+
+    .filter-bar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+    }
+
+    .filter-bar .input,
+    .filter-bar .select {
+      padding: 9px 12px;
+      font-size: 12px;
+      width: auto;
+    }
+
+    .filter-bar .input {
+      flex: 1;
+      min-width: 180px;
+    }
+
+    /* Department Selector Cards inside New Ticket Form */
+    .dept-picker {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-top: 4px;
+    }
+
+    .dept-option {
+      text-align: left;
+      padding: 13px 14px;
+      border-radius: var(--radius-md);
+      background: var(--bg-input);
+      border: 1px solid var(--line);
+      cursor: pointer;
+      transition: border-color 0.2s, background 0.2s;
+    }
+
+    .dept-option:hover {
+      border-color: rgba(255, 143, 181, 0.45);
+    }
+
+    .dept-option.selected {
+      background: rgba(232, 93, 145, 0.14);
+      border-color: var(--strawberry);
+      box-shadow: inset 0 0 0 1px var(--strawberry);
+    }
+
+    .dept-option-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      color: var(--strawberry);
+      margin-bottom: 4px;
+    }
+
+    .dept-option strong {
+      display: block;
+      font-family: "Manrope", sans-serif;
+      font-size: 13px;
+      color: var(--cream);
+      margin-bottom: 3px;
+    }
+
+    .dept-option span {
+      display: block;
+      font-size: 11px;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+
+    /* Ticket Cards */
+    .ticket-card {
+      width: 100%;
+      display: block;
+      text-align: left;
+      padding: 16px 18px;
+      background: var(--bg-input);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-md);
+      color: var(--cream);
+      margin-bottom: 10px;
+      cursor: pointer;
+      transition: border-color 0.2s, transform 0.15s, background 0.2s;
+    }
+
+    .ticket-card:hover {
+      border-color: var(--line-strong);
+      background: rgba(26, 20, 32, 0.9);
+      transform: translateY(-1px);
+    }
+
+    .ticket-card.active-card {
+      border-color: var(--strawberry);
+      background: rgba(232, 93, 145, 0.11);
+    }
+
+    .ticket-top {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+
+    .ticket-top strong {
+      font-family: "Manrope", sans-serif;
+      font-weight: 700;
+      font-size: 14px;
+      color: var(--cream);
+    }
+
+    .ticket-meta {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      color: var(--muted);
+      font-size: 11px;
+    }
+
+    .dept-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--cream-soft);
+      font-weight: 600;
+      font-size: 10px;
+    }
+
+    .status {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.7px;
+      text-transform: uppercase;
+      border-radius: 999px;
+      padding: 5px 10px;
+      flex-shrink: 0;
+    }
+
+    .status.open {
+      background: var(--status-open-bg);
+      color: var(--status-open-fg);
+      border: 1px solid rgba(232, 93, 145, 0.35);
+    }
+
+    .status.in_progress {
+      background: var(--status-prog-bg);
+      color: var(--status-prog-fg);
+      border: 1px solid rgba(245, 166, 35, 0.35);
+    }
+
+    .status.closed {
+      background: var(--status-closed-bg);
+      color: var(--status-closed-fg);
+      border: 1px solid rgba(52, 211, 153, 0.35);
+    }
+
+    .empty-state {
+      padding: 36px 24px;
+      text-align: center;
+      border: 1px dashed var(--line);
+      border-radius: var(--radius-md);
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.75;
+      margin-top: 12px;
+    }
+
+    /* Ticket Detail & Thread */
+    .detail-box {
+      background: rgba(14, 11, 17, 0.65);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-md);
+      padding: 22px;
+    }
+
+    .detail-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--line);
+      flex-wrap: wrap;
+    }
+
+    .detail-title-area {
+      margin: 16px 0;
+    }
+
+    .detail-title-area h3 {
+      font-size: 20px;
+      margin: 0 0 6px;
+    }
+
+    .messages-list {
+      display: grid;
+      gap: 12px;
+      margin: 20px 0;
+      max-height: 460px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+
+    .msg {
+      padding: 14px 16px;
+      background: var(--bg-card);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-md);
+    }
+
+    .msg.staff-msg {
+      background: linear-gradient(145deg, rgba(56, 29, 46, 0.72), rgba(32, 19, 29, 0.85));
+      border-color: rgba(255, 143, 181, 0.32);
+    }
+
+    .msg-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 11px;
+      margin-bottom: 8px;
+      color: var(--muted);
+    }
+
+    .msg-author {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 700;
+      color: var(--cream);
+    }
+
+    .msg.staff-msg .msg-author {
+      color: var(--strawberry);
+    }
+
+    .msg p {
+      font-size: 13px;
+      line-height: 1.7;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      margin: 0;
+      color: var(--cream-soft);
+    }
+
+    .staff-status-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 16px;
+      background: rgba(255, 143, 181, 0.06);
+      border: 1px solid var(--line-strong);
+      border-radius: var(--radius-md);
+      margin-top: 16px;
+      flex-wrap: wrap;
+    }
+
+    .staff-status-bar label {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--strawberry);
+      letter-spacing: 0.6px;
+      text-transform: uppercase;
+    }
+
+    .staff-status-controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .staff-status-controls .select {
+      width: auto;
+      padding: 8px 12px;
+      font-size: 12px;
+    }
+
+    /* Staff Split Grid */
+    .staff-grid {
+      display: grid;
+      grid-template-columns: 0.92fr 1.08fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    .staff-list-col {
+      max-height: 680px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+
+    /* Footer */
+    footer {
+      width: min(var(--max-w), calc(100% - 48px));
+      margin: 0 auto;
+      min-height: 68px;
+      border-top: 1px solid var(--line);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      color: var(--muted);
+      font-size: 11px;
+      flex-wrap: wrap;
+      padding: 16px 0;
+    }
+
+    footer a {
+      color: var(--cream-soft);
+      transition: color 0.2s;
+    }
+
+    footer a:hover {
+      color: var(--strawberry);
+    }
+
+    /* Corner Muted-by-Default BGM Toggle */
+    .bgm-toggle {
+      position: fixed;
+      bottom: 22px;
+      right: 22px;
+      z-index: 50;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 15px;
+      border-radius: 999px;
+      background: rgba(19, 15, 23, 0.92);
+      border: 1px solid var(--line-strong);
+      color: var(--cream-soft);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      cursor: pointer;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.65);
+      backdrop-filter: blur(10px);
+      transition: transform 0.2s, border-color 0.2s, color 0.2s;
+    }
+
+    .bgm-toggle:hover {
+      transform: translateY(-2px);
+      border-color: var(--strawberry);
+      color: var(--strawberry);
+    }
+
+    .bgm-toggle.playing {
+      background: linear-gradient(135deg, rgba(232, 93, 145, 0.25), rgba(26, 20, 32, 0.95));
+      border-color: var(--strawberry);
+      color: var(--strawberry);
+    }
+
+    .bgm-bars {
+      display: inline-flex;
+      align-items: flex-end;
+      gap: 2px;
+      height: 11px;
+    }
+
+    .bgm-bars i {
+      width: 2px;
+      background: currentColor;
+      border-radius: 2px;
+      height: 4px;
+      transition: height 0.2s;
+    }
+
+    .bgm-toggle.playing .bgm-bars i:nth-child(1) {
+      height: 10px;
+    }
+
+    .bgm-toggle.playing .bgm-bars i:nth-child(2) {
+      height: 6px;
+    }
+
+    .bgm-toggle.playing .bgm-bars i:nth-child(3) {
+      height: 11px;
+    }
+
+    @media (max-width: 960px) {
+      .shell {
+        grid-template-columns: 1fr;
+        gap: 36px;
+        padding: 36px 0 60px;
+      }
+      .intro {
+        position: static;
+      }
+      .intro-lead,
+      .dept-badges,
+      .feature-points {
+        max-width: 100%;
+      }
+      .staff-grid {
+        grid-template-columns: 1fr;
+      }
+      .kpi-row {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (max-width: 600px) {
+      .topbar,
+      .shell,
+      footer {
+        width: calc(100% - 28px);
+      }
+      .panel {
+        padding: 22px 18px;
+      }
+      .dept-badges,
+      .dept-picker {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
 </head>
 <body>
-<header class="top"><a class="brand" href="index.html"><b>C<span>✳</span></b> cake<span>studios</span></a><a href="index.html">← Back to website</a></header>
-<main class="shell">
-<section class="intro"><small>✳ CAKE STUDIOS / CLIENT AREA</small><h1>Your projects.<br><em>One place.</em></h1><p>Open a ticket, share the details and keep every update in one private conversation. No Discord account needed.</p><div class="points">✳ Private conversations<br>✳ Project updates<br>✳ Ticket history</div></section>
-<section class="panel" aria-live="polite">
-<div id="config-warning" class="warning hidden">Portal setup isn't finished yet. Follow <b>SUPABASE-SETUP.md</b> in the project.</div>
-<div id="auth-view"><small>WELCOME</small><h2 id="auth-title">Sign in</h2><p id="auth-subtitle" class="muted">Pick up where your project left off.</p>
-<div class="tabs"><button id="login-tab" class="active">Sign in</button><button id="signup-tab">Create account</button></div>
-<form id="auth-form"><label id="name-wrap" class="hidden">Your name<input id="full-name" autocomplete="name" maxlength="80" placeholder="Your name"></label><label>Email address<input id="email" type="email" autocomplete="email" required placeholder="you@example.com"></label><label>Password<input id="password" type="password" minlength="8" autocomplete="current-password" required placeholder="At least 8 characters"></label><button class="primary" id="auth-submit">Sign in ↗</button></form>
-<button class="link" id="forgot">Forgot password?</button><p id="auth-message" class="feedback"></p><p class="fine">Create an account with an email address. Discord is not required. Never share passwords or payment-card details in tickets.</p></div>
-<div id="app-view" class="hidden">
-<div class="app-head"><div><small>YOUR CLIENT SPACE</small><h2 id="welcome">Welcome back.</h2><p id="account-email" class="muted"></p></div><button id="signout" class="link">Sign out</button></div>
-<div id="customer-view"><div class="row"><div><h3>Your tickets</h3><p class="muted">Project requests and support conversations.</p></div><button id="new-ticket" class="primary small">New ticket +</button></div>
-<div id="ticket-list"></div>
-<section id="ticket-detail" class="hidden"></section>
-<section id="new-ticket-panel" class="hidden"><button id="cancel-ticket" class="link">← Cancel</button><h3>What can we help with?</h3><form id="ticket-form"><label>Department<select id="department"><option>Cake Developments</option><option>Cake Graphics</option><option>Cake Motion</option><option>Cake Digital</option><option>General</option></select></label><label>Subject<input id="subject" required maxlength="120" placeholder="A short title"></label><label>Tell us about it<textarea id="ticket-body" required maxlength="5000" rows="5" placeholder="Describe what you need, references and timeline…"></textarea></label><button class="primary">Submit ticket ↗</button></form></section></div>
-<div id="staff-view" class="hidden"><div class="row"><div><h3>Staff inbox</h3><p class="muted">All client conversations.</p></div><button id="refresh" class="link">Refresh ↻</button></div><div class="staff-grid"><div id="staff-list"></div><section id="staff-detail"><p class="muted">Choose a ticket to view the conversation.</p></section></div></div>
-</div></section></main>
-<footer>© <span id="year"></span> Cake Studios <span>Make. Create. Deliver. 🍓</span><a href="mailto:cake.studioshq@gmail.com">Need help?</a></footer>
-</body></html>
+  <header class="topbar">
+    <a class="brand" href="https://cakestudios.pages.dev/" aria-label="Cake Studios Home">
+      <img
+        id="brand-logo"
+        class="brand-logo-img hidden"
+        src="https://cakestudios.pages.dev/logo.png"
+        alt="Cake Studios logo"
+      >
+      <span id="brand-fallback" class="brand-mark-fallback">C<span>✳</span></span>
+      <span class="brand-word">cake<span>studios</span></span>
+    </a>
+    <div class="topbar-right">
+      <div class="conn-pill" id="connection-pill">
+        <span class="conn-dot" id="connection-dot"></span>
+        <span id="connection-label">Supabase Connected</span>
+      </div>
+      <a class="back-link" href="https://cakestudios.pages.dev/">← Back to website</a>
+    </div>
+  </header>
+
+  <main class="shell" id="portal-shell">
+    <section class="intro" id="portal-intro">
+      <div class="eyebrow"><span class="eyebrow-dot"></span> CAKE STUDIOS / CLIENT PORTAL</div>
+      <h1>Your projects.<br><em>One private hub.</em></h1>
+      <p class="intro-lead">
+        Submit a project brief, route directly to our four creative departments, and keep every revision, deliverable, and staff reply in one thread — no Discord required.
+      </p>
+
+      <div class="dept-badges" aria-label="Cake Studios Departments">
+        <div class="dept-mini">
+          <div class="dept-mini-top"><span>01</span><span>⌘</span></div>
+          <strong>Cake Developments</strong>
+          <span>Websites, Minecraft plugins &amp; tools</span>
+        </div>
+        <div class="dept-mini">
+          <div class="dept-mini-top"><span>02</span><span>✳</span></div>
+          <strong>Cake Graphics</strong>
+          <span>Logos, banners, thumbnails &amp; brand</span>
+        </div>
+        <div class="dept-mini">
+          <div class="dept-mini-top"><span>03</span><span>▶</span></div>
+          <strong>Cake Motion</strong>
+          <span>Short-form edits, trailers &amp; promos</span>
+        </div>
+        <div class="dept-mini">
+          <div class="dept-mini-top"><span>04</span><span>↗</span></div>
+          <strong>Cake Digital</strong>
+          <span>Portfolios, landing pages &amp; UI</span>
+        </div>
+      </div>
+
+      <div class="feature-points">
+        <div><i>✳</i><span>Row-Level Security protected client threads</span></div>
+        <div><i>✳</i><span>Direct routing to all 4 studio departments</span></div>
+        <div><i>✳</i><span>Private staff inbox &amp; live status tracking</span></div>
+      </div>
+    </section>
+
+    <section class="panel" aria-live="polite">
+      <div id="config-warning" class="warning-banner hidden">
+        Portal configuration is incomplete. Verify <strong>portal-config.js</strong> and <strong>SUPABASE-SETUP.md</strong>.
+      </div>
+
+      <div id="toast-banner" class="toast-banner hidden" role="status">
+        <span id="toast-text"></span>
+        <button type="button" id="toast-close" class="btn-link" aria-label="Dismiss notification">✕</button>
+      </div>
+
+      <!-- AUTH VIEW -->
+      <div id="auth-view">
+        <div class="auth-header">
+          <div class="eyebrow">CLIENT &amp; STAFF ACCESS</div>
+          <h2 id="auth-title">Sign in to your portal</h2>
+          <p id="auth-subtitle" class="muted">Pick up where your project conversation left off.</p>
+        </div>
+
+        <div class="tabs" role="tablist">
+          <button type="button" id="login-tab" class="active" role="tab" aria-selected="true">Sign in</button>
+          <button type="button" id="signup-tab" role="tab" aria-selected="false">Create account</button>
+        </div>
+
+        <form id="auth-form" class="form-grid">
+          <label id="name-wrap" class="field-label hidden">
+            Your name or studio handle
+            <input id="full-name" class="input" autocomplete="name" maxlength="80" placeholder="e.g. Rin / Studio Lead">
+          </label>
+
+          <label class="field-label">
+            Email address
+            <input id="email" class="input" type="email" autocomplete="email" required placeholder="you@example.com">
+          </label>
+
+          <label class="field-label" id="password-wrap">
+            Password
+            <input id="password" class="input" type="password" minlength="8" autocomplete="current-password" required placeholder="At least 8 characters">
+          </label>
+
+          <button type="submit" class="btn-primary" id="auth-submit">Sign in ↗</button>
+        </form>
+
+        <div class="auth-actions-row">
+          <button type="button" class="btn-link" id="forgot">Forgot password?</button>
+          <button type="button" class="btn-link hidden" id="back-to-login">← Back to sign in</button>
+        </div>
+
+        <p id="auth-message" class="feedback"></p>
+
+        <!-- Password Recovery Form (shown on Supabase PASSWORD_RECOVERY event) -->
+        <form id="recovery-form" class="form-grid hidden">
+          <label class="field-label">
+            New password
+            <input id="recovery-password" class="input" type="password" minlength="8" required placeholder="Enter a new password (8+ characters)">
+          </label>
+          <button type="submit" class="btn-primary" id="recovery-submit">Update password ↗</button>
+        </form>
+
+        <div class="demo-box">
+          <div class="demo-box-copy">
+            <strong>Interactive Workspace Preview</strong>
+            <span>Test the client dashboard or private staff inbox immediately.</span>
+          </div>
+          <div class="demo-btns">
+            <button type="button" class="btn-secondary" id="preview-client-btn">Preview Client View</button>
+            <button type="button" class="btn-secondary" id="preview-staff-btn">Preview Staff View</button>
+          </div>
+        </div>
+
+        <p class="fine-print">
+          Accounts authenticate via Supabase Auth (<code>usgkusrzrroeupvkpbue.supabase.co</code>). Discord is never required. Please do not share account passwords or raw payment-card numbers inside ticket messages.
+        </p>
+      </div>
+
+      <!-- AUTHENTICATED APP VIEW -->
+      <div id="app-view" class="hidden">
+        <div class="app-head">
+          <div>
+            <div class="eyebrow" id="workspace-eyebrow">YOUR CLIENT SPACE</div>
+            <h2 id="welcome">Welcome back.</h2>
+            <p id="account-email" class="muted"></p>
+          </div>
+          <div class="app-head-controls">
+            <span class="role-badge" id="role-badge">CLIENT ACCOUNT</span>
+            <button type="button" id="toggle-role-view" class="btn-secondary hidden">Switch to Client View</button>
+            <button type="button" id="signout" class="btn-secondary">Sign out</button>
+          </div>
+        </div>
+
+        <!-- CLIENT DASHBOARD VIEW -->
+        <div id="customer-view">
+          <div class="kpi-row">
+            <div class="kpi-card">
+              <small>Total Tickets</small>
+              <strong id="client-kpi-total">0</strong>
+            </div>
+            <div class="kpi-card">
+              <small>Open</small>
+              <strong id="client-kpi-open">0</strong>
+            </div>
+            <div class="kpi-card">
+              <small>In Progress</small>
+              <strong id="client-kpi-progress">0</strong>
+            </div>
+            <div class="kpi-card">
+              <small>Completed</small>
+              <strong id="client-kpi-closed">0</strong>
+            </div>
+          </div>
+
+          <div id="customer-list-section">
+            <div class="toolbar">
+              <div class="toolbar-title">
+                <h3>Your project tickets</h3>
+                <p class="muted">Direct conversations with Cake Studios across all 4 departments.</p>
+              </div>
+              <div class="app-head-controls">
+                <button type="button" id="client-refresh" class="btn-secondary">Refresh ↻</button>
+                <button type="button" id="new-ticket" class="btn-primary small">New ticket +</button>
+              </div>
+            </div>
+
+            <div class="filter-bar">
+              <input id="client-search" class="input" type="search" placeholder="Search tickets by subject or department…">
+              <select id="client-status-filter" class="select" aria-label="Filter by status">
+                <option value="all">All statuses</option>
+                <option value="open">Open</option>
+                <option value="in_progress">In progress</option>
+                <option value="closed">Closed</option>
+              </select>
+              <select id="client-dept-filter" class="select" aria-label="Filter by department">
+                <option value="all">All departments</option>
+                <option value="Cake Developments">Cake Developments</option>
+                <option value="Cake Graphics">Cake Graphics</option>
+                <option value="Cake Motion">Cake Motion</option>
+                <option value="Cake Digital">Cake Digital</option>
+                <option value="General">General</option>
+              </select>
+            </div>
+
+            <div id="ticket-list"></div>
+          </div>
+
+          <!-- CLIENT TICKET DETAIL -->
+          <section id="ticket-detail" class="hidden"></section>
+
+          <!-- NEW TICKET PANEL -->
+          <section id="new-ticket-panel" class="hidden">
+            <div class="detail-head" style="margin-bottom: 18px;">
+              <button type="button" id="cancel-ticket" class="btn-link">← Back to your tickets</button>
+              <span class="eyebrow">NEW PROJECT REQUEST</span>
+            </div>
+            <h3>What are we building together?</h3>
+            <p class="muted" style="margin-bottom: 18px;">Choose one of the four Cake Studios departments below and share your scope, timeline, and reference links.</p>
+
+            <form id="ticket-form" class="form-grid">
+              <div class="field-label">
+                Select Department
+                <div class="dept-picker" id="dept-cards">
+                  <button type="button" class="dept-option selected" data-dept="Cake Developments">
+                    <div class="dept-option-top"><span>01 / DEV</span><span>⌘</span></div>
+                    <strong>Cake Developments</strong>
+                    <span>Websites, Minecraft plugins, server setups &amp; custom tools</span>
+                  </button>
+                  <button type="button" class="dept-option" data-dept="Cake Graphics">
+                    <div class="dept-option-top"><span>02 / GFX</span><span>✳</span></div>
+                    <strong>Cake Graphics</strong>
+                    <span>Logos, thumbnails, channel banners &amp; brand systems</span>
+                  </button>
+                  <button type="button" class="dept-option" data-dept="Cake Motion">
+                    <div class="dept-option-top"><span>03 / MOTION</span><span>▶</span></div>
+                    <strong>Cake Motion</strong>
+                    <span>Short-form edits, reels, trailers &amp; promotional video</span>
+                  </button>
+                  <button type="button" class="dept-option" data-dept="Cake Digital">
+                    <div class="dept-option-top"><span>04 / DIGITAL</span><span>↗</span></div>
+                    <strong>Cake Digital</strong>
+                    <span>Creator portfolios, landing pages &amp; tailored web UI</span>
+                  </button>
+                </div>
+                <select id="department" class="select" style="margin-top: 8px;" aria-label="Department selection">
+                  <option value="Cake Developments">Cake Developments</option>
+                  <option value="Cake Graphics">Cake Graphics</option>
+                  <option value="Cake Motion">Cake Motion</option>
+                  <option value="Cake Digital">Cake Digital</option>
+                  <option value="General">General Inquiry (Multi-Department)</option>
+                </select>
+              </div>
+
+              <label class="field-label">
+                Project subject (3–120 characters)
+                <input id="subject" class="input" required minlength="3" maxlength="120" placeholder="e.g. Custom Minecraft Hub Plugin + Web Leaderboard">
+              </label>
+
+              <label class="field-label">
+                Project brief, references &amp; timeline
+                <textarea id="ticket-body" class="textarea" required minlength="1" maxlength="5000" rows="5" placeholder="Describe what you need built, key deliverables, reference links, and target deadline…"></textarea>
+              </label>
+
+              <button type="submit" class="btn-primary" id="submit-ticket-btn">Submit ticket to studio ↗</button>
+            </form>
+          </section>
+        </div>
+
+        <!-- PRIVATE STAFF VIEW -->
+        <div id="staff-view" class="hidden">
+          <div class="kpi-row">
+            <div class="kpi-card">
+              <small>All Client Tickets</small>
+              <strong id="staff-kpi-total">0</strong>
+            </div>
+            <div class="kpi-card">
+              <small>Open Queue</small>
+              <strong id="staff-kpi-open">0</strong>
+            </div>
+            <div class="kpi-card">
+              <small>In Progress</small>
+              <strong id="staff-kpi-progress">0</strong>
+            </div>
+            <div class="kpi-card">
+              <small>Resolved / Closed</small>
+              <strong id="staff-kpi-closed">0</strong>
+            </div>
+          </div>
+
+          <div class="toolbar">
+            <div class="toolbar-title">
+              <h3>Private Staff Inbox</h3>
+              <p class="muted">Manage incoming client requests across all 4 departments and reply directly.</p>
+            </div>
+            <button type="button" id="refresh" class="btn-secondary">Refresh Inbox ↻</button>
+          </div>
+
+          <div class="filter-bar">
+            <input id="staff-search" class="input" type="search" placeholder="Search by subject, department, or ticket ID…">
+            <select id="staff-dept-filter" class="select" aria-label="Filter staff inbox by department">
+              <option value="all">All 4 Departments</option>
+              <option value="Cake Developments">Cake Developments</option>
+              <option value="Cake Graphics">Cake Graphics</option>
+              <option value="Cake Motion">Cake Motion</option>
+              <option value="Cake Digital">Cake Digital</option>
+              <option value="General">General</option>
+            </select>
+            <select id="staff-status-filter" class="select" aria-label="Filter staff inbox by status">
+              <option value="all">All statuses</option>
+              <option value="open">Open</option>
+              <option value="in_progress">In progress</option>
+              <option value="closed">Closed</option>
+            </select>
+          </div>
+
+          <div class="staff-grid">
+            <div id="staff-list" class="staff-list-col"></div>
+            <section id="staff-detail">
+              <div class="empty-state">Select a ticket from the queue to inspect the brief, update its status, or send an official Cake Studios reply.</div>
+            </section>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <span>© <span id="year"></span> Cake Studios — Make. Create. Deliver. 🍓</span>
+    <div>
+      <a href="https://cakestudios.pages.dev/">Main Website</a> ·
+      <a href="mailto:cake.studioshq@gmail.com">cake.studioshq@gmail.com</a> ·
+      <a href="https://discord.gg/Ry5RCmpFhM" target="_blank" rel="noopener noreferrer">Discord</a>
+    </div>
+  </footer>
+
+  <!-- Corner Muted-by-Default BGM Toggle -->
+  <button type="button" id="bgm-toggle" class="bgm-toggle" aria-pressed="false" aria-label="Toggle background ambient audio">
+    <span class="bgm-bars" aria-hidden="true"><i></i><i></i><i></i></span>
+    <span id="bgm-label">BGM: MUTED</span>
+  </button>
+
+  <script src="portal-config.js"></script>
+  <script type="module" src="portal.js"></script>
+</body>
+</html>
