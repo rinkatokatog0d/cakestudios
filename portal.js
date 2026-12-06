@@ -154,17 +154,10 @@ if (!window.__CAKE_PORTAL_BOOTED__) {
   const brandLogo = $("#brand-logo");
   const brandFallback = $("#brand-fallback");
   if (brandLogo && brandFallback) {
-    const revealLogo = () => {
-      if (brandLogo.naturalWidth > 0) {
-        show(brandLogo, true);
-        show(brandFallback, false);
-      }
-    };
-    if (brandLogo.complete && brandLogo.naturalWidth > 0) {
-      revealLogo();
-    } else {
-      brandLogo.addEventListener("load", revealLogo);
-    }
+    brandLogo.addEventListener("error", () => {
+      show(brandLogo, false);
+      show(brandFallback, true);
+    });
   }
 
   if ($("#year")) $("#year").textContent = new Date().getFullYear();
