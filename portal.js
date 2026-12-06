@@ -1086,55 +1086,7 @@ if (!window.__CAKE_PORTAL_BOOTED__) {
   $("#staff-status-filter")?.addEventListener("change", renderFilteredStaffTickets);
   $("#refresh")?.addEventListener("click", loadStaffTickets);
 
-  // Corner Muted-by-Default BGM Synthesizer
-  const bgmState = { ctx: null, playing: false, timer: null };
-  const bgmBtn = $("#bgm-toggle");
-  const bgmLabel = $("#bgm-label");
 
-  function playAmbientChord(ctx) {
-    const now = ctx.currentTime;
-    const notes = [220.0, 277.18, 329.63, 415.3];
-    notes.forEach((freq, idx) => {
-      const osc = ctx.createOscillator();
-      const gain = ctx.createGain();
-      osc.type = idx % 2 === 0 ? "sine" : "triangle";
-      osc.frequency.setValueAtTime(freq, now);
-      gain.gain.setValueAtTime(0.0001, now);
-      gain.gain.linearRampToValueAtTime(0.015, now + 1.2);
-      gain.gain.exponentialRampToValueAtTime(0.0001, now + 4.2);
-      osc.connect(gain);
-      gain.connect(ctx.destination);
-      osc.start(now);
-      osc.stop(now + 4.3);
-    });
-  }
-
-  bgmBtn?.addEventListener("click", () => {
-    const AudioCtx = window.AudioContext || window.webkitAudioContext;
-    if (!AudioCtx) return;
-
-    if (!bgmState.playing) {
-      if (!bgmState.ctx) bgmState.ctx = new AudioCtx();
-      if (bgmState.ctx.state === "suspended") bgmState.ctx.resume();
-      bgmState.playing = true;
-      playAmbientChord(bgmState.ctx);
-      bgmState.timer = setInterval(() => {
-        if (bgmState.playing && bgmState.ctx) playAmbientChord(bgmState.ctx);
-      }, 4400);
-      bgmBtn.classList.add("playing");
-      bgmBtn.setAttribute("aria-pressed", "true");
-      if (bgmLabel) bgmLabel.textContent = "BGM: ON";
-    } else {
-      bgmState.playing = false;
-      if (bgmState.timer) {
-        clearInterval(bgmState.timer);
-        bgmState.timer = null;
-      }
-      bgmBtn.classList.remove("playing");
-      bgmBtn.setAttribute("aria-pressed", "false");
-      if (bgmLabel) bgmLabel.textContent = "BGM: MUTED";
-    }
-  });
 
   supabase?.auth.onAuthStateChange((event, session) => {
     if (event === "PASSWORD_RECOVERY") {
