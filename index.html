@@ -3,18 +3,18 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#171217">
-  <meta name="description" content="Cake Studios is an independent digital creative studio building websites, Minecraft projects, graphics and video content. Make. Create. Deliver.">
+  <meta name="theme-color" content="#09090E">
+  <meta name="description" content="Cake Studios is an independent digital creative agency engineering web platforms, brand identities, high-retention motion, and custom digital systems. Make. Create. Deliver.">
   <meta property="og:type" content="website">
   <meta property="og:title" content="Cake Studios — Make. Create. Deliver.">
-  <meta property="og:description" content="Thoughtful digital work, made with care. Websites, Minecraft development, graphics and motion.">
+  <meta property="og:description" content="Independent digital agency across development, brand graphics, motion, and digital experiences.">
   <meta property="og:url" content="https://cakestudios.pages.dev/">
   <meta name="twitter:card" content="summary">
-  <title>Cake Studios — Digital work, made with care</title>
+  <title>Cake Studios — Make. Create. Deliver.</title>
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -23,162 +23,306 @@
 
   <header class="topbar">
     <a class="brand" href="#home" aria-label="Cake Studios home">
-      <span class="brand-mark">C<span>✳</span></span>
+      <img class="brand-logo" src="logo.png" alt="Cake Studios logo" onerror="this.style.display='none';this.nextElementSibling.style.display='grid'">
+      <span class="brand-mark" style="display:none">C<span>✳</span></span>
       <span>cake<span class="brand-light">studios</span></span>
     </a>
     <button class="menu-toggle" type="button" aria-label="Open navigation" aria-expanded="false" aria-controls="primary-nav">☰</button>
     <nav class="nav" id="primary-nav" aria-label="Main navigation">
-      <a href="#services">Services</a>
-      <a href="#work">Selected work</a>
+      <a href="#services">Divisions</a>
+      <a href="#work">Capabilities</a>
       <a href="#process">Process</a>
-      <a href="#about">About</a>
+      <a href="#about">Studio</a>
       <a href="portal.html">Client portal</a>
-      <a href="#contact" class="nav-cta">Start a project <span>↗</span></a>
+      <a href="portal.html" class="nav-cta">Start a project <span>↗</span></a>
     </nav>
   </header>
 
   <main>
     <section class="hero section-wrap" id="home">
       <div class="hero-copy">
-        <div class="eyebrow"><span class="pulse"></span> INDEPENDENT DIGITAL CREATIVE STUDIO</div>
-        <h1>Good ideas<br>deserve a <em>great</em><br><span class="pink-text">finish.</span></h1>
-        <p class="hero-sub">We turn ideas into thoughtful digital work — from websites and Minecraft projects to graphics and video.</p>
+        <div class="eyebrow"><span class="pulse"></span> INDEPENDENT DIGITAL CREATIVE AGENCY</div>
+        <h1>Sharp ideas<br>engineered to<br><span class="pink-text">stand out.</span></h1>
+        <p class="hero-sub">We design and ship full-stack web systems, unmistakable brand identities, high-retention motion edits, and custom digital experiences under one roof.</p>
         <div class="hero-actions">
-          <a class="button button-primary" href="#contact">Tell us your idea <span>↗</span></a>
-          <a class="text-link" href="#work">Explore selected work <span>↓</span></a>
+          <a class="button button-primary" href="portal.html">Open a client ticket <span>↗</span></a>
+          <a class="text-link" href="#work">Explore studio systems <span>↓</span></a>
         </div>
         <div class="hero-note"><span class="note-dot"></span> MAKE. CREATE. DELIVER.</div>
       </div>
-      <div class="hero-art" role="img" aria-label="Abstract layered strawberry-pink cake artwork">
-        <div class="art-orbit orbit-a"></div><div class="art-orbit orbit-b"></div>
+      <div class="hero-art" role="img" aria-label="Obsidian and strawberry-pink studio architecture emblem">
+        <div class="art-orbit orbit-a"></div>
+        <div class="art-orbit orbit-b"></div>
         <div class="art-glow"></div>
-        <div class="cake-shape"><div class="cake-top"></div><div class="cake-layer layer-one"></div><div class="cake-layer layer-two"></div><div class="cake-cream"></div><div class="berry berry-one">✦</div><div class="berry berry-two">✦</div></div>
-        <div class="floating-card card-top"><span class="mini-icon">✳</span><span>Ideas into reality</span></div>
-        <div class="floating-card card-bottom"><span class="status-dot"></span><span>Made with intention</span></div>
-        <div class="art-caption">A LITTLE<br><b>EXTRA CARE</b></div>
+        <div class="cake-shape">
+          <div class="cake-top"></div>
+          <div class="cake-layer layer-one"></div>
+          <div class="cake-layer layer-two"></div>
+          <div class="cake-cream"></div>
+          <div class="berry berry-one">✦</div>
+          <div class="berry berry-two">✦</div>
+        </div>
+        <div class="floating-card card-top"><span class="mini-icon">✳</span><span>4 Specialized Divisions</span></div>
+        <div class="floating-card card-bottom"><span class="status-dot"></span><span>Direct Portal Routing</span></div>
+        <div class="art-caption">OBSIDIAN EDITION<br><b>BUILT WITH PRECISION</b></div>
       </div>
     </section>
 
-    <div class="ticker" aria-label="Make, create, deliver"><div>MAKE <span>✳</span> CREATE <span>✳</span> DELIVER <span>✳</span> MAKE <span>✳</span> CREATE <span>✳</span> DELIVER <span>✳</span></div></div>
+    <div class="ticker" aria-label="Make, create, deliver">
+      <div>MAKE <span>✳</span> CREATE <span>✳</span> DELIVER <span>✳</span> CAKE DEVELOPMENTS <span>✳</span> CAKE GRAPHICS <span>✳</span> CAKE MOTION <span>✳</span> CAKE DIGITAL <span>✳</span></div>
+    </div>
 
     <section class="section-wrap section" id="services">
       <div class="section-heading">
-        <div><div class="eyebrow">WHAT WE DO</div><h2>Different skills.<br><em>One creative home.</em></h2></div>
-        <p>Four focused departments, working together to bring digital ideas to life. Every project is scoped around what you actually need.</p>
+        <div>
+          <div class="eyebrow">OUR FOUR DIVISIONS</div>
+          <h2>Specialized teams.<br><em>One unified studio.</em></h2>
+        </div>
+        <p>Every project routes directly to a dedicated division inside our client portal, scoped around clear deliverables and measurable execution.</p>
       </div>
       <div class="service-grid">
         <article class="service-card service-featured">
-          <div class="service-number">01 / CAKE DEVELOPMENTS</div><div class="service-icon">⌘</div>
-          <h3>Build something useful.</h3>
-          <p>Websites, Minecraft plugins, server configurations and small digital tools built to solve real problems.</p>
-          <div class="tag-row"><span>Websites</span><span>Minecraft</span><span>Plugins</span><span>Tools</span></div>
+          <div class="service-number">01 / CAKE DEVELOPMENTS</div>
+          <div class="service-icon">⌘</div>
+          <h3>Engineer reliable systems.</h3>
+          <p>Full-stack web platforms, custom client portals, database architecture, and automated bots engineered for speed and security.</p>
+          <div class="tag-row"><span>Web Platforms</span><span>Supabase / RLS</span><span>Bots &amp; APIs</span><span>Automation</span></div>
         </article>
         <article class="service-card">
-          <div class="service-number">02 / CAKE GRAPHICS</div><div class="service-icon">✳</div>
-          <h3>Give it an identity.</h3>
-          <p>Thumbnails, banners, logos and visual systems that help creators and communities look recognisable.</p>
-          <div class="tag-row"><span>Thumbnails</span><span>Banners</span><span>Branding</span></div>
+          <div class="service-number">02 / CAKE GRAPHICS</div>
+          <div class="service-icon">✳</div>
+          <h3>Command visual authority.</h3>
+          <p>High-contrast brand identities, custom logos, social media kits, and packaging systems built to make your presence unmistakable.</p>
+          <div class="tag-row"><span>Brand Identity</span><span>Logos</span><span>Thumbnails</span><span>Banners</span></div>
         </article>
         <article class="service-card">
-          <div class="service-number">03 / CAKE MOTION</div><div class="service-icon">▶</div>
-          <h3>Bring it to life.</h3>
-          <p>Short-form edits and promotional videos with considered pacing, clean cuts and a clear point of view.</p>
-          <div class="tag-row"><span>YouTube Shorts</span><span>Reels</span><span>Promos</span></div>
+          <div class="service-number">03 / CAKE MOTION</div>
+          <div class="service-icon">▶</div>
+          <h3>Move with precision.</h3>
+          <p>High-retention short-form edits, launch trailers, and promotional motion graphics crafted with sharp pacing and deliberate sound design.</p>
+          <div class="tag-row"><span>Launch Trailers</span><span>Short-Form</span><span>Motion GFX</span><span>Promos</span></div>
         </article>
         <article class="service-card">
-          <div class="service-number">04 / CAKE DIGITAL</div><div class="service-icon">↗</div>
-          <h3>Make it yours.</h3>
-          <p>Creator portfolios, landing pages and tailored digital experiences that bring your online presence together.</p>
-          <div class="tag-row"><span>Portfolios</span><span>Landing pages</span><span>Digital solutions</span></div>
+          <div class="service-number">04 / CAKE DIGITAL</div>
+          <div class="service-icon">↗</div>
+          <h3>Own your digital flagship.</h3>
+          <p>Conversion-focused landing pages, interactive portfolios, and bespoke web experiences deployed on global edge infrastructure.</p>
+          <div class="tag-row"><span>Landing Pages</span><span>UI / UX</span><span>Portfolios</span><span>Edge Hosting</span></div>
         </article>
       </div>
-      <p class="section-footnote">Not sure which department fits? Tell us what you're trying to make and we'll help scope it.</p>
+      <p class="section-footnote">Need a multi-disciplinary build? Open a General inquiry in the Client Portal and we will coordinate across divisions.</p>
     </section>
 
     <section class="work-section" id="work">
       <div class="section-wrap section">
         <div class="section-heading">
-          <div><div class="eyebrow">SELECTED WORK & EXPERIMENTS</div><h2>Ideas in <em>progress.</em></h2></div>
-          <p>A look inside the workshop. We label concepts and ongoing builds clearly — no made-up client stories or reviews.</p>
+          <div>
+            <div class="eyebrow">INTERNAL CAPABILITIES &amp; INFRASTRUCTURE</div>
+            <h2>Engineered <em>in-house.</em></h2>
+          </div>
+          <p>We believe in transparent proof of capability. Here are the live production systems, design architectures, and workflows powering Cake Studios today.</p>
         </div>
         <div class="work-grid">
           <article class="work-card work-wide">
             <div class="work-visual visual-pink">
-              <div class="mock-window"><div class="mock-bar"><i></i><i></i><i></i></div><div class="mock-content"><span>YOUR NEXT<br><b>BIG IDEA.</b></span><div class="mock-pill">Explore ↗</div></div></div>
+              <div class="mock-window">
+                <div class="mock-bar"><i></i><i></i><i></i></div>
+                <div class="mock-content">
+                  <span>MAKE. CREATE.<br><b>DELIVER.</b></span>
+                  <div class="mock-pill">Cloudflare Edge ↗</div>
+                </div>
+              </div>
             </div>
-            <div class="work-info"><div><h3>Cake Studios website</h3><p>Studio identity, responsive layout and digital presence</p></div><span class="work-type">LIVE PROJECT</span></div>
+            <div class="work-info">
+              <div>
+                <h3>Cake Studios Flagship &amp; Edge Platform</h3>
+                <p>Obsidian design language, responsive architecture, and automated Cloudflare Pages deployment pipeline</p>
+              </div>
+              <span class="work-type">LIVE PLATFORM</span>
+            </div>
           </article>
+
           <article class="work-card">
-            <div class="work-visual visual-dark"><div class="block-world"><span>▦</span><b>BLOCK<br>BY BLOCK.</b><small>MINECRAFT SYSTEMS</small></div></div>
-            <div class="work-info"><div><h3>Noise SMP</h3><p>Minecraft server systems and community features</p></div><span class="work-type">IN PROGRESS</span></div>
+            <div class="work-visual visual-dark">
+              <div class="block-world">
+                <span>⌘</span>
+                <b>PRIVATE<br>PORTAL.</b>
+                <small>SUPABASE AUTH + RLS ENGINE</small>
+              </div>
+            </div>
+            <div class="work-info">
+              <div>
+                <h3>Cake Studios Client Portal</h3>
+                <p>Row-Level Security ticket routing across all 4 divisions with a private staff command inbox</p>
+              </div>
+              <span class="work-type">LIVE SYSTEM</span>
+            </div>
           </article>
+
           <article class="work-card">
-            <div class="work-visual visual-cream"><div class="poster"><small>CAKE STUDIOS / VISUAL LAB</small><b>MAKE<br>IT<br><i>YOURS.</i></b><span>DESIGN STUDY — 001</span></div></div>
-            <div class="work-info"><div><h3>Visual identity studies</h3><p>Explorations in graphics, type and colour</p></div><span class="work-type">CONCEPT</span></div>
+            <div class="work-visual visual-cream">
+              <div class="poster">
+                <small>CAKE STUDIOS / BRAND LAB</small>
+                <b>SHARP<br>BY<br><i>DESIGN.</i></b>
+                <span>OBSIDIAN &amp; STRAWBERRY — 01</span>
+              </div>
+            </div>
+            <div class="work-info">
+              <div>
+                <h3>Obsidian &amp; Strawberry Identity System</h3>
+                <p>High-contrast dark-mode palette, geometric typography, and modular vector brand assets</p>
+              </div>
+              <span class="work-type">DESIGN SYSTEM</span>
+            </div>
           </article>
+
           <article class="work-card">
-            <div class="work-visual visual-launcher"><div class="launcher-card"><div class="launcher-top"><span>CAKE CLIENT</span><span>✳</span></div><div class="launcher-body"><b>YOUR GAME.<br><em>YOUR STYLE.</em></b><div class="launcher-line"></div><small>MINECRAFT CLIENT / UI STUDY</small></div></div></div>
-            <div class="work-info"><div><h3>Cake Client</h3><p>Cross-platform Minecraft client and launcher</p></div><span class="work-type">IN DEVELOPMENT</span></div>
+            <div class="work-visual visual-launcher">
+              <div class="launcher-card">
+                <div class="launcher-top"><span>R.O.T.I AUTOMATION</span><span>✳</span></div>
+                <div class="launcher-body">
+                  <b>DISCORD<br><em>ARCHITECTURE.</em></b>
+                  <div class="launcher-line"></div>
+                  <small>AUTOMATED EMBEDS / ROLE ROUTING</small>
+                </div>
+              </div>
+            </div>
+            <div class="work-info">
+              <div>
+                <h3>Automated Discord &amp; Bot Architecture</h3>
+                <p>Custom studio community hub with R.O.T.I bot welcome embeds, division channels, and webhook pipelines</p>
+              </div>
+              <span class="work-type">LIVE INFRASTRUCTURE</span>
+            </div>
           </article>
         </div>
-        <p class="work-disclaimer">Some items are internal projects, early builds or visual concepts. They are shown as work in progress, not completed client commissions.</p>
+        <p class="work-disclaimer">All systems shown above are active first-party Cake Studios infrastructure and internal design systems — zero fabricated client testimonials or placeholder mockups.</p>
       </div>
     </section>
 
     <section class="section-wrap section process-section" id="process">
       <div class="section-heading">
-        <div><div class="eyebrow">HOW WE WORK</div><h2>Clear steps.<br><em>No guesswork.</em></h2></div>
-        <p>Good work starts with a shared understanding. You'll know what we're making, what's included and what happens next.</p>
+        <div>
+          <div class="eyebrow">HOW WE OPERATE</div>
+          <h2>Structured workflow.<br><em>Zero friction.</em></h2>
+        </div>
+        <p>From your initial brief in the Client Portal to final file handoff, every milestone is tracked in one private thread.</p>
       </div>
       <div class="process-grid">
-        <article class="process-step"><span>01</span><h3>Talk it through</h3><p>Share your idea, references, goals and any deadlines. A rough brief is completely fine.</p></article>
-        <article class="process-step"><span>02</span><h3>Plan the scope</h3><p>We'll confirm deliverables, timeline, price and revision expectations before work begins.</p></article>
-        <article class="process-step"><span>03</span><h3>Make it</h3><p>We build, design or edit the agreed work and keep you updated along the way.</p></article>
-        <article class="process-step"><span>04</span><h3>Review & deliver</h3><p>You review the result, we handle the agreed refinements, then deliver the final files.</p></article>
+        <article class="process-step">
+          <span>01</span>
+          <h3>Submit your brief</h3>
+          <p>Open a ticket in our Client Portal, pick your division, and share your goals, references, and target timeline.</p>
+        </article>
+        <article class="process-step">
+          <span>02</span>
+          <h3>Lock the scope</h3>
+          <p>We review your brief and confirm exact deliverables, revision rounds, timeline, and a transparent quote upfront.</p>
+        </article>
+        <article class="process-step">
+          <span>03</span>
+          <h3>Build &amp; iterate</h3>
+          <p>Our division leads execute the work and post progress builds and previews directly inside your portal thread.</p>
+        </article>
+        <article class="process-step">
+          <span>04</span>
+          <h3>Refine &amp; deliver</h3>
+          <p>We complete your agreed refinements and deliver production-ready source files, deployments, or master exports.</p>
+        </article>
       </div>
     </section>
 
     <section class="pricing-section">
       <div class="section-wrap pricing-inner">
-        <div><div class="eyebrow">PROJECT PRICING</div><h2>Clear scope.<br><em>Fair quotes.</em></h2></div>
-        <div class="pricing-copy"><p>Every project is a little different. Pricing depends on the deliverables, complexity and timeline — you'll receive a clear quote before anything starts.</p><ul><li>No surprise add-ons</li><li>Deliverables and revisions agreed upfront</li><li>Milestones for larger projects</li></ul><a class="text-link" href="#contact">Request a project quote <span>↗</span></a></div>
+        <div>
+          <div class="eyebrow">TRANSPARENT QUOTES</div>
+          <h2>Scoped upfront.<br><em>Built to budget.</em></h2>
+        </div>
+        <div class="pricing-copy">
+          <p>Every project is quoted based on its exact technical or creative deliverables and turnaround window — you approve the full scope before work begins.</p>
+          <ul>
+            <li>Fixed project quotes with zero hidden add-ons</li>
+            <li>Deliverables and revision rounds locked in writing</li>
+            <li>Structured milestone releases for larger builds</li>
+          </ul>
+          <a class="text-link" href="portal.html">Request a quote in the Client Portal <span>↗</span></a>
+        </div>
       </div>
     </section>
 
     <section class="section-wrap section about-section" id="about">
       <div class="about-stamp">CAKE<br><span>✳</span><br>STUDIOS</div>
-      <div class="about-copy"><div class="eyebrow">A LITTLE ABOUT THE STUDIO</div><h2>Small studio.<br><em>Care in every detail.</em></h2><p>Cake Studios is an independent creative studio bringing development, design and motion together. We like useful ideas, clean execution and straightforward communication. The goal is simple: make digital work we're proud to put our name on.</p><div class="about-signature">Make. Create. Deliver. <span>🍓</span></div></div>
+      <div class="about-copy">
+        <div class="eyebrow">INSIDE THE STUDIO</div>
+        <h2>Focused scale.<br><em>Uncompromising craft.</em></h2>
+        <p>Cake Studios is an independent digital creative studio uniting full-stack engineering, brand design, and motion under a single roof. We replaced scattered chat threads with a dedicated client portal so every project gets focused execution, direct communication, and a finish we are proud to sign.</p>
+        <div class="about-signature">Make. Create. Deliver. <span>🍓</span></div>
+      </div>
     </section>
 
     <section class="faq-section">
       <div class="section-wrap section">
-        <div class="section-heading"><div><div class="eyebrow">GOOD TO KNOW</div><h2>A few quick <em>answers.</em></h2></div></div>
+        <div class="section-heading">
+          <div>
+            <div class="eyebrow">FREQUENTLY ASKED</div>
+            <h2>Direct <em>answers.</em></h2>
+          </div>
+        </div>
         <div class="faq-list">
-          <details><summary>How do I request a project?</summary><p>Send us a message on Discord or email with a short description of what you need. References and examples help, but they're not required.</p></details>
-          <details><summary>Can I request something outside the listed services?</summary><p>Yes. If it fits our skills and available time, we'll let you know whether we can take it on or suggest a practical alternative.</p></details>
-          <details><summary>How are prices and deadlines decided?</summary><p>We confirm the scope, deliverables, quote and expected timeline with you before starting. Larger projects may be split into milestones.</p></details>
-          <details><summary>Do you offer revisions?</summary><p>Revision rounds are agreed in the project scope before work begins. Larger changes or new features outside that scope may need a separate quote.</p></details>
-          <details><summary>Do you have a public portfolio of client work?</summary><p>We're building our portfolio. The work section labels internal projects, concepts and ongoing builds honestly, and we'll add completed work as it becomes available.</p></details>
+          <details>
+            <summary>Do I need a Discord account to work with Cake Studios?</summary>
+            <p>No. Our web-based Client Portal lets you create an account with your email, route tickets to any of our four divisions, and converse directly with our staff in a private thread.</p>
+          </details>
+          <details>
+            <summary>Which division should I pick when opening a ticket?</summary>
+            <p>Pick Cake Developments for code, web apps, or bots; Cake Graphics for logos, banners, and thumbnails; Cake Motion for video edits and trailers; or Cake Digital for landing pages and portfolios. If your project spans multiple areas, select General.</p>
+          </details>
+          <details>
+            <summary>How are pricing and timelines determined?</summary>
+            <p>Once you submit a ticket, we review your brief and reply with a clear quote, deliverable checklist, and timeline before any work starts.</p>
+          </details>
+          <details>
+            <summary>How do revisions work?</summary>
+            <p>Every project scope includes agreed revision rounds tracked directly inside your portal ticket so feedback stays organized in one place.</p>
+          </details>
         </div>
       </div>
     </section>
 
     <section class="contact-section" id="contact">
       <div class="section-wrap contact-inner">
-        <div class="eyebrow">HAVE SOMETHING IN MIND?</div>
-        <h2>Let's make<br>something <em>good.</em></h2>
-        <p>Tell us what you're thinking. Share a little about the project and we'll take it from there.</p>
-        <div class="contact-actions"><a class="button button-light" href="portal.html">Open a client ticket ↗</a><a class="contact-email" href="https://discord.gg/Ry5RCmpFhM" target="_blank" rel="noopener noreferrer">Prefer Discord? Message us ↗</a></div>
+        <div class="eyebrow">READY TO BUILD?</div>
+        <h2>Let's ship<br>something <em>sharp.</em></h2>
+        <p>Open a ticket in our Client Portal to route your brief directly to our team, or join our Discord community.</p>
+        <div class="contact-actions">
+          <a class="button button-light" href="portal.html">Launch Client Portal ↗</a>
+          <a class="contact-email" href="https://discord.gg/Ry5RCmpFhM" target="_blank" rel="noopener noreferrer">Join our Discord hub ↗</a>
+        </div>
         <div class="contact-decoration" aria-hidden="true">✳</div>
       </div>
     </section>
   </main>
 
   <footer class="footer">
-    <a class="brand" href="#home"><span class="brand-mark">C<span>✳</span></span><span>cake<span class="brand-light">studios</span></span></a>
-    <span>© <span id="year"></span> Cake Studios. Made with care.</span>
-    <div class="footer-links"><a href="https://discord.gg/Ry5RCmpFhM" target="_blank" rel="noopener noreferrer">Discord</a><a href="mailto:cake.studioshq@gmail.com">Email</a><a href="portal.html">Client portal</a><a href="#home">Back to top ↑</a></div>
+    <a class="brand" href="#home">
+      <img class="brand-logo brand-logo-sm" src="logo.png" alt="Cake Studios logo" onerror="this.style.display='none';this.nextElementSibling.style.display='grid'">
+      <span class="brand-mark" style="display:none">C<span>✳</span></span>
+      <span>cake<span class="brand-light">studios</span></span>
+    </a>
+    <span>© <span id="year"></span> Cake Studios. Make. Create. Deliver.</span>
+    <div class="footer-links">
+      <a href="portal.html">Client portal</a>
+      <a href="https://discord.gg/Ry5RCmpFhM" target="_blank" rel="noopener noreferrer">Discord</a>
+      <a href="mailto:cake.studioshq@gmail.com">Email</a>
+      <a href="#home">Back to top ↑</a>
+    </div>
   </footer>
+
+  <button type="button" id="bgm-toggle" class="bgm-toggle" aria-pressed="false" aria-label="Toggle background ambient audio">
+    <span class="bgm-bars" aria-hidden="true"><i></i><i></i><i></i></span>
+    <span id="bgm-label">BGM: MUTED</span>
+  </button>
+
   <script src="script.js"></script>
 </body>
 </html>
