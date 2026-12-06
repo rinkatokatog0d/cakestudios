@@ -58,6 +58,8 @@ Deno.serve(async (req) => {
 
     const discordEmbed = {
       username: "Cake Studios Portal",
+      content: "<@&1557459667427532811>",
+      allowed_mentions: { roles: ["1557459667427532811"] },
       embeds: [
         {
           title: `New Ticket #${shortId}: ${subject}`,
