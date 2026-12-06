@@ -1859,33 +1859,48 @@ h1 em, h2 em {
 }
 
 
-/* Translucent Obsidian & Strawberry-Pink Architectural Photo Backdrop */
-.hero-bg-photo {
-  position: absolute;
+/* Translucent Fixed Site-Wide Obsidian & Strawberry-Pink Photo Backdrop */
+.site-bg-photo {
+  position: fixed;
   inset: -4%;
   background-image: url("assets/hero-bg.jpg");
   background-size: cover;
-  background-position: center right;
-  opacity: 0.38;
-  filter: saturate(1.12) contrast(1.06);
+  background-position: center;
+  opacity: 0.28;
+  filter: saturate(1.1) contrast(1.06);
   pointer-events: none;
-  z-index: 0;
-  animation: heroBgDrift 22s ease-in-out infinite alternate;
+  z-index: -2;
+  animation: heroBgDrift 24s ease-in-out infinite alternate;
 }
 
-.hero-bg-vignette {
-  position: absolute;
+.site-bg-vignette {
+  position: fixed;
   inset: 0;
-  background:
-    radial-gradient(ellipse 65% 75% at 72% 48%, rgba(9, 9, 14, 0.25) 0%, rgba(9, 9, 14, 0.88) 75%),
-    linear-gradient(180deg, rgba(9, 9, 14, 0.55) 0%, transparent 22%, transparent 78%, #09090E 100%);
+  background: radial-gradient(ellipse 75% 75% at 65% 35%, rgba(9, 9, 14, 0.28) 0%, rgba(9, 9, 14, 0.84) 85%);
   pointer-events: none;
-  z-index: 1;
+  z-index: -1;
 }
 
 .hero-canvas {
   z-index: 1;
-  opacity: 0.75;
+  opacity: 0.72;
+}
+
+.ticker,
+.work-section,
+.pricing-section,
+.faq-section {
+  background: rgba(13, 13, 20, 0.68);
+  backdrop-filter: blur(8px);
+}
+
+.service-card {
+  background: linear-gradient(155deg, rgba(17, 17, 25, 0.86), rgba(13, 13, 20, 0.88));
+  backdrop-filter: blur(8px);
+}
+
+.service-featured {
+  background: linear-gradient(155deg, rgba(30, 18, 29, 0.88), rgba(13, 13, 20, 0.9));
 }
 
 @keyframes heroBgDrift {
