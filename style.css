@@ -1136,67 +1136,6 @@ h1 em, h2 em {
   color: var(--pink);
 }
 
-/* Muted-by-default Corner BGM Toggle */
-.bgm-toggle {
-  position: fixed;
-  bottom: 22px;
-  right: 22px;
-  z-index: 50;
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 10px 15px;
-  border-radius: 999px;
-  background: rgba(13, 13, 20, 0.92);
-  border: 1px solid rgba(255, 143, 181, 0.35);
-  color: var(--cream);
-  font: 700 11px "DM Sans", sans-serif;
-  letter-spacing: 0.5px;
-  cursor: pointer;
-  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.65);
-  backdrop-filter: blur(10px);
-  transition: transform 0.2s, border-color 0.2s, color 0.2s;
-}
-
-.bgm-toggle:hover {
-  transform: translateY(-2px);
-  border-color: var(--pink);
-  color: var(--pink);
-}
-
-.bgm-toggle.playing {
-  background: linear-gradient(135deg, rgba(255, 77, 141, 0.25), rgba(17, 17, 25, 0.95));
-  border-color: var(--pink);
-  color: var(--pink);
-}
-
-.bgm-bars {
-  display: inline-flex;
-  align-items: flex-end;
-  gap: 2px;
-  height: 11px;
-}
-
-.bgm-bars i {
-  width: 2px;
-  background: currentColor;
-  border-radius: 2px;
-  height: 4px;
-  transition: height 0.2s;
-}
-
-.bgm-toggle.playing .bgm-bars i:nth-child(1) {
-  height: 10px;
-}
-
-.bgm-toggle.playing .bgm-bars i:nth-child(2) {
-  height: 6px;
-}
-
-.bgm-toggle.playing .bgm-bars i:nth-child(3) {
-  height: 11px;
-}
-
 @media (max-width: 950px) {
   .hero {
     grid-template-columns: 1fr 0.8fr;
@@ -1547,4 +1486,52 @@ h1 em, h2 em {
 @keyframes armCounterSpin {
   from { transform: rotate(0deg); }
   to { transform: rotate(-360deg); }
+}
+
+
+/* Animated Hero Canvas Backdrop & Studio Showcase Photography */
+.hero-backdrop-wrap {
+  position: relative;
+  overflow: hidden;
+}
+
+.hero-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0.85;
+}
+
+.hero-backdrop-wrap .hero {
+  position: relative;
+  z-index: 2;
+}
+
+.work-photo {
+  background: #0D0D14;
+  padding: 0;
+  border: 1px solid rgba(255, 143, 181, 0.22);
+}
+
+.work-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1), filter 0.4s ease;
+}
+
+.work-card:hover .work-photo img {
+  transform: scale(1.045);
+  filter: brightness(1.06);
+}
+
+.work-photo-sheen {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, transparent 55%, rgba(9, 9, 14, 0.65) 100%);
+  pointer-events: none;
 }
