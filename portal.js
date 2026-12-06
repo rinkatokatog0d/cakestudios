@@ -1,151 +1,957 @@
 import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
 
-const ready = window.CAKE_SUPABASE_URL?.startsWith("https://") &&
-  window.CAKE_SUPABASE_ANON_KEY && !window.CAKE_SUPABASE_ANON_KEY.startsWith("YOUR_");
-const supabase = ready ? createClient(window.CAKE_SUPABASE_URL, window.CAKE_SUPABASE_ANON_KEY) : null;
-const $ = (s) => document.querySelector(s);
-const state = { user: null, staff: false, mode: "login" };
-const show = (s, on = true) => $(s).classList.toggle("hidden", !on);
-const escapeHtml = (v = "") => String(v).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const dateText = (v) => new Date(v).toLocaleString(undefined,{dateStyle:"medium",timeStyle:"short"});
-const statusTag = (s) => '<span class="status '+(s==="closed"?"closed":"")+'">'+escapeHtml(s.replace("_"," ").toUpperCase())+'</span>';
+if (!window.__CAKE_PORTAL_BOOTED__) {
+  window.__CAKE_PORTAL_BOOTED__ = true;
 
-$("#year").textContent = new Date().getFullYear();
-if (!ready) show("#config-warning");
+  // Connected to active Phase 2 Supabase project (usgkusrzrroeupvkpbue.supabase.co)
+  const SUPABASE_URL = window.CAKE_SUPABASE_URL || "https://usgkusrzrroeupvkpbue.supabase.co";
+  const SUPABASE_ANON_KEY = window.CAKE_SUPABASE_ANON_KEY || "sb_publishable_pujopcTM-Sic3V-mXVKRxQ_16EhsEue";
 
-function authMode(mode) {
-  state.mode = mode;
-  const signup = mode === "signup";
-  $("#login-tab").classList.toggle("active",!signup);
-  $("#signup-tab").classList.toggle("active",signup);
-  show("#name-wrap",signup);
-  $("#full-name").required = signup;
-  $("#auth-title").textContent = signup ? "Create your account" : "Sign in";
-  $("#auth-subtitle").textContent = signup ? "A place to manage your Cake Studios projects." : "Pick up where your project left off.";
-  $("#auth-submit").textContent = signup ? "Create account ↗" : "Sign in ↗";
-  show("#forgot",!signup);
-  $("#auth-message").textContent = "";
-}
-$("#login-tab").addEventListener("click",()=>authMode("login"));
-$("#signup-tab").addEventListener("click",()=>authMode("signup"));
+  const ready =
+    typeof SUPABASE_URL === "string" &&
+    SUPABASE_URL.startsWith("https://") &&
+    typeof SUPABASE_ANON_KEY === "string" &&
+    SUPABASE_ANON_KEY.length > 15 &&
+    !SUPABASE_ANON_KEY.startsWith("YOUR_");
 
-$("#auth-form").addEventListener("submit",async e=>{
-  e.preventDefault();
-  if(!supabase) return;
-  const btn=$("#auth-submit");btn.disabled=true;$("#auth-message").textContent="";
-  try {
-    const email=$("#email").value.trim(),password=$("#password").value;
-    if(state.mode==="signup"){
-      const {data,error}=await supabase.auth.signUp({email,password,options:{
-        data:{full_name:$("#full-name").value.trim()},
-        emailRedirectTo:location.origin+location.pathname
-      }});
-      if(error) throw error;
-      if(!data.session) $("#auth-message").textContent="Account created. Check your email for the verification link, then sign in here.";
-      else await loadSession();
-    } else {
-      const {error}=await supabase.auth.signInWithPassword({email,password});
-      if(error) throw error;
-      await loadSession();
+  const supabase = ready ? createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
+  const $ = (s) => document.querySelector(s);
+  const show = (s, on = true) => {
+    const el = typeof s === "string" ? $(s) : s;
+    if (el) el.classList.toggle("hidden", !on);
+  };
+
+  const state = {
+    user: null,
+    staff: false,
+    staffViewingAsClient: false,
+    mode: "login",
+    demoMode: false,
+    activeTicketId: null,
+    clientTickets: [],
+    staffTickets: [],
+    demoTickets: [
+      {
+        id: "demo-tkt-101",
+        user_id: "demo-client-uuid",
+        department: "Cake Developments",
+        subject: "Custom Minecraft SMP Core Plugin + Web Status Portal",
+        status: "in_progress",
+        created_at: "2026-12-03T11:20:00Z",
+        updated_at: "2026-12-05T09:45:00Z"
+      },
+      {
+        id: "demo-tkt-102",
+        user_id: "demo-client-uuid",
+        department: "Cake Graphics",
+        subject: "Season Launch Branding Pack (Logo + YouTube Banner + 4 Thumbnails)",
+        status: "open",
+        created_at: "2026-12-04T15:10:00Z",
+        updated_at: "2026-12-04T16:30:00Z"
+      },
+      {
+        id: "demo-tkt-103",
+        user_id: "demo-client-2",
+        department: "Cake Motion",
+        subject: "60s Server Trailer Edit with Custom Sound Design",
+        status: "open",
+        created_at: "2026-12-05T08:00:00Z",
+        updated_at: "2026-12-05T08:00:00Z"
+      },
+      {
+        id: "demo-tkt-104",
+        user_id: "demo-client-uuid",
+        department: "Cake Digital",
+        subject: "Creator Portfolio & Commission Landing Page",
+        status: "closed",
+        created_at: "2026-11-28T14:00:00Z",
+        updated_at: "2026-12-01T19:15:00Z"
+      }
+    ],
+    demoMessages: {
+      "demo-tkt-101": [
+        {
+          id: "m-1",
+          ticket_id: "demo-tkt-101",
+          author_id: "demo-client-uuid",
+          body: "Hey Cake Developments team! We need a lightweight Paper 1.21 core plugin for rank syncing and a clean status widget for our site. Target launch is next Friday.",
+          created_at: "2026-12-03T11:20:00Z"
+        },
+        {
+          id: "m-2",
+          ticket_id: "demo-tkt-101",
+          author_id: "demo-staff-uuid",
+          body: "Welcome! We reviewed your brief and scoped the Paper 1.21 hook + REST status endpoint. Milestone 1 build is underway and we'll share a staging jar here tomorrow.",
+          created_at: "2026-12-05T09:45:00Z"
+        }
+      ],
+      "demo-tkt-102": [
+        {
+          id: "m-3",
+          ticket_id: "demo-tkt-102",
+          author_id: "demo-client-uuid",
+          body: "Looking for an obsidian-and-strawberry pink branding suite matching our new emblem. Need 4 high-contrast thumbnail templates and an animated-style static banner.",
+          created_at: "2026-12-04T15:10:00Z"
+        }
+      ],
+      "demo-tkt-103": [
+        {
+          id: "m-4",
+          ticket_id: "demo-tkt-103",
+          author_id: "demo-client-2",
+          body: "We have 12 minutes of ReplayMod footage captured at 60fps. Looking for a tight 60-second hype trailer cut for YouTube Shorts and TikTok.",
+          created_at: "2026-12-05T08:00:00Z"
+        }
+      ],
+      "demo-tkt-104": [
+        {
+          id: "m-5",
+          ticket_id: "demo-tkt-104",
+          author_id: "demo-client-uuid",
+          body: "Need a fast, dark-themed portfolio page hosted on Cloudflare Pages.",
+          created_at: "2026-11-28T14:00:00Z"
+        },
+        {
+          id: "m-6",
+          ticket_id: "demo-tkt-104",
+          author_id: "demo-staff-uuid",
+          body: "All files delivered and deployed live! Marking this ticket complete — open a new ticket anytime you want additions.",
+          created_at: "2026-12-01T19:15:00Z"
+        }
+      ]
     }
-  } catch(err){$("#auth-message").textContent=err.message||"Something went wrong.";}
-  finally{btn.disabled=false;}
-});
+  };
 
-$("#forgot").addEventListener("click",async()=>{
-  if(!supabase)return;
-  const email=$("#email").value.trim();
-  if(!email){$("#auth-message").textContent="Enter your email address first.";return;}
-  const {error}=await supabase.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname});
-  $("#auth-message").textContent=error?error.message:"If an account exists, a password reset link has been sent.";
-});
+  const escapeHtml = (v = "") =>
+    String(v).replace(/[&<>"']/g, (c) => ({
+      "&": "&amp;",
+      "<": "&lt;",
+      ">": "&gt;",
+      '"': "&quot;",
+      "'": "&#39;"
+    }[c]));
 
-$("#signout").addEventListener("click",async()=>{await supabase.auth.signOut();state.user=null;show("#app-view",false);show("#auth-view",true);});
-$("#new-ticket").addEventListener("click",()=>{show("#ticket-list",false);show("#new-ticket-panel",true);});
-$("#cancel-ticket").addEventListener("click",()=>{show("#new-ticket-panel",false);show("#ticket-list",true);});
+  const dateText = (v) => {
+    try {
+      return new Date(v).toLocaleString(undefined, {
+        dateStyle: "medium",
+        timeStyle: "short"
+      });
+    } catch {
+      return String(v || "");
+    }
+  };
 
-async function loadSession(){
-  if(!supabase)return;
-  const {data:{session}}=await supabase.auth.getSession();
-  if(!session){show("#auth-view",true);show("#app-view",false);return;}
-  state.user=session.user;
-  $("#account-email").textContent=session.user.email;
-  const first=session.user.user_metadata?.full_name?.trim().split(/\s+/)[0];
-  $("#welcome").textContent=first?"Welcome, "+first+".":"Welcome back.";
-  const {data:staff,error}=await supabase.rpc("is_cake_staff");
-  state.staff=!error&&staff===true;
-  show("#auth-view",false);show("#app-view",true);
-  show("#staff-view",state.staff);show("#customer-view",!state.staff);
-  if(state.staff)await loadStaffTickets();else await loadCustomerTickets();
-}
+  const statusLabel = (s = "open") => {
+    if (s === "in_progress") return "IN PROGRESS";
+    if (s === "closed") return "CLOSED";
+    return "OPEN";
+  };
 
-function ticketButton(t){
-  return '<button class="ticket-card" type="button" data-ticket="'+t.id+'"><span class="ticket-top"><strong>'+escapeHtml(t.subject)+'</strong>'+statusTag(t.status)+'</span><small>'+escapeHtml(t.department)+' · Updated '+dateText(t.updated_at)+'</small></button>';
-}
-async function loadCustomerTickets(){
-  const {data,error}=await supabase.from("tickets").select("id,subject,department,status,created_at,updated_at").order("updated_at",{ascending:false});
-  if(error){$("#ticket-list").innerHTML='<p class="muted">Could not load tickets. Please refresh.</p>';return;}
-  $("#ticket-list").innerHTML=data.length?data.map(ticketButton).join(""):'<div class="empty">No tickets yet.<br>Start a new request when you need something.</div>';
-  $("#ticket-list").querySelectorAll("[data-ticket]").forEach(b=>b.addEventListener("click",()=>openTicket(b.dataset.ticket,false)));
-}
-$("#ticket-form").addEventListener("submit",async e=>{
-  e.preventDefault();const btn=e.submitter;btn.disabled=true;
-  try{
-    const {data,error}=await supabase.from("tickets").insert({
-      user_id:state.user.id,department:$("#department").value,subject:$("#subject").value.trim()
-    }).select("id").single();
-    if(error)throw error;
-    const {error:msgError}=await supabase.from("ticket_messages").insert({
-      ticket_id:data.id,author_id:state.user.id,body:$("#ticket-body").value.trim()
-    });
-    if(msgError)throw msgError;
-    $("#ticket-form").reset();show("#new-ticket-panel",false);show("#ticket-list",true);
-    await loadCustomerTickets();await openTicket(data.id,false);
-  }catch(err){alert("Couldn't submit ticket: "+err.message);}
-  finally{btn.disabled=false;}
-});
+  const statusTag = (s = "open") =>
+    `<span class="status ${escapeHtml(s)}">${escapeHtml(statusLabel(s))}</span>`;
 
-async function openTicket(id,isStaff){
-  const {data:t,error}=await supabase.from("tickets").select("*").eq("id",id).single();
-  if(error){alert("Couldn't open ticket: "+error.message);return;}
-  const {data:msgs,error:msgError}=await supabase.from("ticket_messages").select("id,author_id,body,created_at").eq("ticket_id",id).order("created_at");
-  if(msgError){alert("Couldn't load messages: "+msgError.message);return;}
-  const target=isStaff?"#staff-detail":"#ticket-detail";
-  $(target).innerHTML='<div class="detail"><div class="detail-head"><button class="link" data-back>← '+(isStaff?"Inbox":"All tickets")+'</button>'+statusTag(t.status)+'</div><h3>'+escapeHtml(t.subject)+'</h3><p class="muted">'+escapeHtml(t.department)+' · Created '+dateText(t.created_at)+'</p><div class="messages">'+msgs.map(m=>'<article class="msg '+(m.author_id===state.user.id?"":"staff")+'"><div class="msg-head"><b>'+(m.author_id===state.user.id?(isStaff?"Staff":"You"):(isStaff?"Customer":"Cake Studios"))+'</b><time>'+dateText(m.created_at)+'</time></div><p>'+escapeHtml(m.body)+'</p></article>').join("")+'</div>'+
-    (t.status==="closed"&&!isStaff?'<p class="muted">This ticket is closed. Contact us if you need it reopened.</p>':'<form class="reply-form" id="reply-form"><label>Reply<textarea id="reply-body" required maxlength="5000" rows="3" placeholder="Write a message…"></textarea></label><button class="primary">Send reply ↗</button></form>')+
-    (isStaff?'<label>Ticket status<select id="ticket-status"><option value="open">Open</option><option value="in_progress">In progress</option><option value="closed">Closed</option></select></label><button class="primary" id="save-status">Save status</button>':'')+'</div>';
-  $ (target).querySelector("[data-back]").addEventListener("click",()=>{
-    if(isStaff)$(target).innerHTML='<p class="muted">Choose a ticket to view the conversation.</p>';
-    else show("#ticket-detail",false);
+  const brandLogo = $("#brand-logo");
+  const brandFallback = $("#brand-fallback");
+  if (brandLogo && brandFallback) {
+    const revealLogo = () => {
+      if (brandLogo.naturalWidth > 0) {
+        show(brandLogo, true);
+        show(brandFallback, false);
+      }
+    };
+    if (brandLogo.complete && brandLogo.naturalWidth > 0) {
+      revealLogo();
+    } else {
+      brandLogo.addEventListener("load", revealLogo);
+    }
+  }
+
+  if ($("#year")) $("#year").textContent = new Date().getFullYear();
+  if (!ready) show("#config-warning", true);
+
+  function notify(msg, type = "info") {
+    const banner = $("#toast-banner");
+    const text = $("#toast-text");
+    if (!banner || !text) {
+      if ($("#auth-message")) $("#auth-message").textContent = msg;
+      return;
+    }
+    banner.classList.remove("error", "success", "hidden");
+    if (type === "error") banner.classList.add("error");
+    if (type === "success") banner.classList.add("success");
+    text.textContent = msg;
+  }
+
+  $("#toast-close")?.addEventListener("click", () => show("#toast-banner", false));
+
+  function authMode(mode) {
+    state.mode = mode;
+    const isSignup = mode === "signup";
+    const isForgot = mode === "forgot";
+
+    $("#login-tab")?.classList.toggle("active", mode === "login");
+    $("#signup-tab")?.classList.toggle("active", isSignup);
+    $("#login-tab")?.setAttribute("aria-selected", String(mode === "login"));
+    $("#signup-tab")?.setAttribute("aria-selected", String(isSignup));
+
+    show("#name-wrap", isSignup);
+    if ($("#full-name")) $("#full-name").required = isSignup;
+
+    show("#password-wrap", !isForgot);
+    if ($("#password")) $("#password").required = !isForgot;
+
+    if (isForgot) {
+      $("#auth-title").textContent = "Reset your password";
+      $("#auth-subtitle").textContent = "Enter your account email and we'll send a recovery link.";
+      $("#auth-submit").textContent = "Send reset link ↗";
+    } else if (isSignup) {
+      $("#auth-title").textContent = "Create your client account";
+      $("#auth-subtitle").textContent = "Start and track projects across all four Cake Studios departments.";
+      $("#auth-submit").textContent = "Create account ↗";
+    } else {
+      $("#auth-title").textContent = "Sign in to your portal";
+      $("#auth-subtitle").textContent = "Pick up where your project conversation left off.";
+      $("#auth-submit").textContent = "Sign in ↗";
+    }
+
+    show("#forgot", mode === "login");
+    show("#back-to-login", isForgot);
+    if ($("#auth-message")) $("#auth-message").textContent = "";
+  }
+
+  $("#login-tab")?.addEventListener("click", () => authMode("login"));
+  $("#signup-tab")?.addEventListener("click", () => authMode("signup"));
+  $("#forgot")?.addEventListener("click", () => authMode("forgot"));
+  $("#back-to-login")?.addEventListener("click", () => authMode("login"));
+
+  $("#auth-form")?.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    if (!supabase) {
+      notify("Supabase client is not configured.", "error");
+      return;
+    }
+    const btn = $("#auth-submit");
+    btn.disabled = true;
+    if ($("#auth-message")) $("#auth-message").textContent = "";
+    show("#toast-banner", false);
+
+    try {
+      const email = $("#email").value.trim();
+      const password = $("#password").value;
+      const redirectUrl = location.origin.startsWith("http")
+        ? location.origin + location.pathname
+        : "https://cakestudios.pages.dev/portal.html";
+
+      if (state.mode === "forgot") {
+        const { error } = await supabase.auth.resetPasswordForEmail(email, {
+          redirectTo: redirectUrl
+        });
+        if (error) throw error;
+        notify("If an account exists for " + email + ", a password reset link has been sent.", "success");
+        authMode("login");
+      } else if (state.mode === "signup") {
+        const { data, error } = await supabase.auth.signUp({
+          email,
+          password,
+          options: {
+            data: { full_name: $("#full-name").value.trim() },
+            emailRedirectTo: redirectUrl
+          }
+        });
+        if (error) throw error;
+        if (!data.session) {
+          notify("Account created! Check your email inbox for the confirmation link, then sign in.", "success");
+        } else {
+          await loadSession();
+        }
+      } else {
+        const { error } = await supabase.auth.signInWithPassword({ email, password });
+        if (error) throw error;
+        await loadSession();
+      }
+    } catch (err) {
+      if ($("#auth-message")) {
+        $("#auth-message").textContent = err.message || "Authentication failed. Please verify your credentials.";
+      }
+    } finally {
+      btn.disabled = false;
+    }
   });
-  if(isStaff){
-    $("#ticket-status").value=t.status;
-    $("#save-status").addEventListener("click",async()=>{
-      const {error}=await supabase.from("tickets").update({status:$("#ticket-status").value}).eq("id",id);
-      if(error)alert("Couldn't update status: "+error.message);
-      else{await loadStaffTickets();await openTicket(id,true);}
+
+  $("#recovery-form")?.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    if (!supabase) return;
+    const btn = $("#recovery-submit");
+    btn.disabled = true;
+    try {
+      const newPassword = $("#recovery-password").value;
+      const { error } = await supabase.auth.updateUser({ password: newPassword });
+      if (error) throw error;
+      show("#recovery-form", false);
+      show("#auth-form", true);
+      notify("Your password has been updated. Welcome back!", "success");
+      await loadSession();
+    } catch (err) {
+      notify(err.message || "Could not update password.", "error");
+    } finally {
+      btn.disabled = false;
+    }
+  });
+
+  $("#preview-client-btn")?.addEventListener("click", () => startDemoSession(false));
+  $("#preview-staff-btn")?.addEventListener("click", () => startDemoSession(true));
+
+  function startDemoSession(asStaff) {
+    state.demoMode = true;
+    state.staff = asStaff;
+    state.staffViewingAsClient = false;
+    state.user = {
+      id: asStaff ? "demo-staff-uuid" : "demo-client-uuid",
+      email: asStaff ? "staff@cakestudios.pages.dev" : "client@example.com",
+      user_metadata: { full_name: asStaff ? "RIN G0D (Studio Lead)" : "Alex Rivera" }
+    };
+    $("#connection-dot")?.classList.add("demo");
+    if ($("#connection-label")) {
+      $("#connection-label").textContent = asStaff ? "Preview Mode (Staff Inbox)" : "Preview Mode (Client Portal)";
+    }
+    renderWorkspaceShell();
+    notify(
+      asStaff
+        ? "Previewing Private Staff View. Try filtering by department, changing ticket status, or sending a staff reply."
+        : "Previewing Client Dashboard. Try creating a ticket for any of the 4 departments or replying in a thread.",
+      "info"
+    );
+  }
+
+  $("#signout")?.addEventListener("click", async () => {
+    if (state.demoMode) {
+      state.demoMode = false;
+      state.user = null;
+      state.staff = false;
+      $("#connection-dot")?.classList.remove("demo");
+      if ($("#connection-label")) $("#connection-label").textContent = "Supabase Connected";
+    } else if (supabase) {
+      await supabase.auth.signOut();
+      state.user = null;
+      state.staff = false;
+    }
+    $("#portal-shell")?.classList.remove("expanded-app");
+    show("#app-view", false);
+    show("#auth-view", true);
+    show("#toast-banner", false);
+  });
+
+  $("#toggle-role-view")?.addEventListener("click", () => {
+    if (!state.staff) return;
+    state.staffViewingAsClient = !state.staffViewingAsClient;
+    updateRoleViewVisibility();
+  });
+
+  function updateRoleViewVisibility() {
+    const showStaff = state.staff && !state.staffViewingAsClient;
+    show("#staff-view", showStaff);
+    show("#customer-view", !showStaff);
+    show("#toggle-role-view", state.staff);
+    $("#portal-shell")?.classList.toggle("expanded-app", showStaff);
+    if ($("#workspace-eyebrow")) {
+      $("#workspace-eyebrow").textContent = showStaff
+        ? "CAKE STUDIOS / PRIVATE STAFF WORKSPACE"
+        : "CAKE STUDIOS / CLIENT WORKSPACE";
+    }
+    if ($("#role-badge")) {
+      $("#role-badge").textContent = state.staff
+        ? (showStaff ? "STAFF INBOX" : "STAFF (CLIENT VIEW)")
+        : "CLIENT ACCOUNT";
+    }
+    if ($("#toggle-role-view")) {
+      $("#toggle-role-view").textContent = showStaff
+        ? "Switch to Client View"
+        : "Switch to Staff Inbox";
+    }
+
+    if (showStaff) {
+      loadStaffTickets();
+    } else {
+      loadCustomerTickets();
+    }
+  }
+
+  function renderWorkspaceShell() {
+    if (!state.user) return;
+    if ($("#account-email")) $("#account-email").textContent = state.user.email || "";
+    const fullName = state.user.user_metadata?.full_name?.trim() || "";
+    const first = fullName.split(/\s+/)[0];
+    if ($("#welcome")) $("#welcome").textContent = first ? `Welcome, ${first}.` : "Welcome back.";
+    show("#auth-view", false);
+    show("#app-view", true);
+    updateRoleViewVisibility();
+  }
+
+  async function loadSession() {
+    if (!supabase || state.demoMode) return;
+    const { data: { session } } = await supabase.auth.getSession();
+    if (!session) {
+      $("#portal-shell")?.classList.remove("expanded-app");
+      show("#auth-view", true);
+      show("#app-view", false);
+      return;
+    }
+    state.user = session.user;
+    const { data: isStaff, error } = await supabase.rpc("is_cake_staff");
+    state.staff = !error && isStaff === true;
+    state.staffViewingAsClient = false;
+    renderWorkspaceShell();
+  }
+
+  const deptCards = document.querySelectorAll("#dept-cards .dept-option");
+  const deptSelect = $("#department");
+
+  deptCards.forEach((card) => {
+    card.addEventListener("click", () => {
+      deptCards.forEach((c) => c.classList.remove("selected"));
+      card.classList.add("selected");
+      if (deptSelect) deptSelect.value = card.dataset.dept;
+    });
+  });
+
+  deptSelect?.addEventListener("change", () => {
+    deptCards.forEach((c) => {
+      c.classList.toggle("selected", c.dataset.dept === deptSelect.value);
+    });
+  });
+
+  $("#new-ticket")?.addEventListener("click", () => {
+    show("#customer-list-section", false);
+    show("#ticket-detail", false);
+    show("#new-ticket-panel", true);
+  });
+
+  $("#cancel-ticket")?.addEventListener("click", () => {
+    show("#new-ticket-panel", false);
+    show("#customer-list-section", true);
+  });
+
+  function updateKpis(prefix, tickets) {
+    const total = tickets.length;
+    const open = tickets.filter((t) => t.status === "open").length;
+    const prog = tickets.filter((t) => t.status === "in_progress").length;
+    const closed = tickets.filter((t) => t.status === "closed").length;
+    if ($(`#${prefix}-kpi-total`)) $(`#${prefix}-kpi-total`).textContent = String(total);
+    if ($(`#${prefix}-kpi-open`)) $(`#${prefix}-kpi-open`).textContent = String(open);
+    if ($(`#${prefix}-kpi-progress`)) $(`#${prefix}-kpi-progress`).textContent = String(prog);
+    if ($(`#${prefix}-kpi-closed`)) $(`#${prefix}-kpi-closed`).textContent = String(closed);
+  }
+
+  function renderTicketCard(t, isActive = false) {
+    const shortId = String(t.id).slice(0, 8).toUpperCase();
+    return `
+      <button class="ticket-card ${isActive ? "active-card" : ""}" type="button" data-ticket="${escapeHtml(t.id)}">
+        <div class="ticket-top">
+          <strong>${escapeHtml(t.subject)}</strong>
+          ${statusTag(t.status)}
+        </div>
+        <div class="ticket-meta">
+          <span class="dept-pill">${escapeHtml(t.department)}</span>
+          <span>#${escapeHtml(shortId)}</span>
+          <span>· Updated ${escapeHtml(dateText(t.updated_at))}</span>
+        </div>
+      </button>
+    `;
+  }
+
+  async function loadCustomerTickets() {
+    if (state.demoMode) {
+      state.clientTickets = state.demoTickets
+        .filter((t) => t.user_id === "demo-client-uuid")
+        .sort((a, b) => new Date(b.updated_at) - new Date(a.updated_at));
+      updateKpis("client", state.clientTickets);
+      renderFilteredClientTickets();
+      return;
+    }
+    if (!supabase) return;
+    const { data, error } = await supabase
+      .from("tickets")
+      .select("id,user_id,subject,department,status,created_at,updated_at")
+      .order("updated_at", { ascending: false });
+
+    if (error) {
+      $("#ticket-list").innerHTML = `<div class="empty-state">Could not load your tickets (${escapeHtml(error.message)}). Please refresh.</div>`;
+      return;
+    }
+    state.clientTickets = data || [];
+    updateKpis("client", state.clientTickets);
+    renderFilteredClientTickets();
+  }
+
+  function renderFilteredClientTickets() {
+    const query = ($("#client-search")?.value || "").trim().toLowerCase();
+    const statusFilter = $("#client-status-filter")?.value || "all";
+    const deptFilter = $("#client-dept-filter")?.value || "all";
+
+    const filtered = state.clientTickets.filter((t) => {
+      if (statusFilter !== "all" && t.status !== statusFilter) return false;
+      if (deptFilter !== "all" && t.department !== deptFilter) return false;
+      if (query) {
+        const hay = `${t.subject} ${t.department} ${t.id}`.toLowerCase();
+        if (!hay.includes(query)) return false;
+      }
+      return true;
+    });
+
+    if (!filtered.length) {
+      $("#ticket-list").innerHTML = state.clientTickets.length
+        ? `<div class="empty-state">No tickets match your current filters.</div>`
+        : `<div class="empty-state">You haven't opened any tickets yet.<br>Click <strong>New ticket +</strong> to start a project with any of our 4 departments.</div>`;
+      return;
+    }
+
+    $("#ticket-list").innerHTML = filtered
+      .map((t) => renderTicketCard(t, t.id === state.activeTicketId))
+      .join("");
+
+    $("#ticket-list").querySelectorAll("[data-ticket]").forEach((btn) => {
+      btn.addEventListener("click", () => openTicket(btn.dataset.ticket, false));
     });
   }
-  const reply=$("#reply-form");
-  if(reply)reply.addEventListener("submit",async e=>{
-    e.preventDefault();const btn=e.submitter;btn.disabled=true;
-    const {error}=await supabase.from("ticket_messages").insert({ticket_id:id,author_id:state.user.id,body:$("#reply-body").value.trim()});
-    if(error)alert("Couldn't send reply: "+error.message);
-    else{if(isStaff)await loadStaffTickets();else await loadCustomerTickets();await openTicket(id,isStaff);}
-    btn.disabled=false;
-  });
-  if(!isStaff){show("#ticket-list",false);show("#ticket-detail",true);show("#new-ticket-panel",false);}
-}
 
-async function loadStaffTickets(){
-  const {data,error}=await supabase.from("tickets").select("id,subject,department,status,created_at,updated_at").order("updated_at",{ascending:false});
-  if(error){$("#staff-list").innerHTML='<p class="muted">Could not load inbox. Check staff setup.</p>';return;}
-  $("#staff-list").innerHTML=data.length?data.map(ticketButton).join(""):'<div class="empty">No tickets yet.</div>';
-  $("#staff-list").querySelectorAll("[data-ticket]").forEach(b=>b.addEventListener("click",()=>openTicket(b.dataset.ticket,true)));
+  $("#client-search")?.addEventListener("input", renderFilteredClientTickets);
+  $("#client-status-filter")?.addEventListener("change", renderFilteredClientTickets);
+  $("#client-dept-filter")?.addEventListener("change", renderFilteredClientTickets);
+  $("#client-refresh")?.addEventListener("click", loadCustomerTickets);
+
+  $("#ticket-form")?.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const btn = $("#submit-ticket-btn") || e.submitter;
+    if (btn) btn.disabled = true;
+
+    const department = $("#department").value;
+    const subject = $("#subject").value.trim();
+    const body = $("#ticket-body").value.trim();
+
+    if (subject.length < 3) {
+      notify("Subject must be at least 3 characters long.", "error");
+      if (btn) btn.disabled = false;
+      return;
+    }
+
+    try {
+      if (state.demoMode) {
+        const now = new Date().toISOString();
+        const newId = "demo-tkt-" + Math.floor(200 + Math.random() * 799);
+        const newTicket = {
+          id: newId,
+          user_id: "demo-client-uuid",
+          department,
+          subject,
+          status: "open",
+          created_at: now,
+          updated_at: now
+        };
+        state.demoTickets.unshift(newTicket);
+        state.demoMessages[newId] = [
+          {
+            id: "m-" + Date.now(),
+            ticket_id: newId,
+            author_id: state.user.id,
+            body,
+            created_at: now
+          }
+        ];
+        $("#ticket-form").reset();
+        show("#new-ticket-panel", false);
+        show("#customer-list-section", true);
+        notify(`Ticket routed to ${department}!`, "success");
+        await loadCustomerTickets();
+        await openTicket(newId, false);
+        return;
+      }
+
+      const { data, error } = await supabase
+        .from("tickets")
+        .insert({
+          user_id: state.user.id,
+          department,
+          subject
+        })
+        .select("id")
+        .single();
+
+      if (error) throw error;
+
+      const { error: msgError } = await supabase
+        .from("ticket_messages")
+        .insert({
+          ticket_id: data.id,
+          author_id: state.user.id,
+          body
+        });
+
+      if (msgError) throw msgError;
+
+      $("#ticket-form").reset();
+      show("#new-ticket-panel", false);
+      show("#customer-list-section", true);
+      notify(`Ticket submitted to ${department}.`, "success");
+      await loadCustomerTickets();
+      await openTicket(data.id, false);
+    } catch (err) {
+      notify("Couldn't submit ticket: " + (err.message || "Unknown error"), "error");
+    } finally {
+      if (btn) btn.disabled = false;
+    }
+  });
+
+  async function openTicket(id, isStaffView) {
+    state.activeTicketId = id;
+    let ticket = null;
+    let msgs = [];
+
+    if (state.demoMode) {
+      ticket = state.demoTickets.find((x) => x.id === id);
+      msgs = state.demoMessages[id] || [];
+      if (!ticket) {
+        notify("Ticket not found.", "error");
+        return;
+      }
+    } else {
+      const { data: tData, error: tErr } = await supabase
+        .from("tickets")
+        .select("*")
+        .eq("id", id)
+        .single();
+
+      if (tErr) {
+        notify("Couldn't open ticket: " + tErr.message, "error");
+        return;
+      }
+      ticket = tData;
+
+      const { data: mData, error: mErr } = await supabase
+        .from("ticket_messages")
+        .select("id,author_id,body,created_at")
+        .eq("ticket_id", id)
+        .order("created_at", { ascending: true });
+
+      if (mErr) {
+        notify("Couldn't load messages: " + mErr.message, "error");
+        return;
+      }
+      msgs = mData || [];
+    }
+
+    if (isStaffView) {
+      renderFilteredStaffTickets();
+    }
+
+    const targetSelector = isStaffView ? "#staff-detail" : "#ticket-detail";
+    const target = $(targetSelector);
+    const shortId = String(ticket.id).slice(0, 8).toUpperCase();
+
+    const messagesHtml = msgs.length
+      ? msgs.map((m) => {
+          const isOwnMessage = m.author_id === state.user.id;
+          const isStaffAuthor = isStaffView ? isOwnMessage : !isOwnMessage;
+          const authorLabel = isStaffView
+            ? (isOwnMessage ? "Cake Studios Staff (You)" : "Client")
+            : (isOwnMessage ? "You" : "Cake Studios Staff");
+
+          return `
+            <article class="msg ${isStaffAuthor ? "staff-msg" : ""}">
+              <div class="msg-head">
+                <span class="msg-author">${isStaffAuthor ? "✳ " : ""}${escapeHtml(authorLabel)}</span>
+                <time>${escapeHtml(dateText(m.created_at))}</time>
+              </div>
+              <p>${escapeHtml(m.body)}</p>
+            </article>
+          `;
+        }).join("")
+      : `<div class="empty-state">No messages in this thread yet.</div>`;
+
+    const canReply = isStaffView || ticket.status !== "closed";
+
+    target.innerHTML = `
+      <div class="detail-box">
+        <div class="detail-head">
+          <button type="button" class="btn-link" data-back>
+            ← ${isStaffView ? "Close thread" : "Back to all tickets"}
+          </button>
+          <div style="display:flex;align-items:center;gap:8px;">
+            <span class="dept-pill">${escapeHtml(ticket.department)}</span>
+            ${statusTag(ticket.status)}
+          </div>
+        </div>
+
+        <div class="detail-title-area">
+          <h3>${escapeHtml(ticket.subject)}</h3>
+          <p class="muted">
+            Ticket #${escapeHtml(shortId)} · Opened ${escapeHtml(dateText(ticket.created_at))}
+            ${isStaffView ? ` · Client ID: <code>${escapeHtml(String(ticket.user_id).slice(0, 12))}…</code>` : ""}
+          </p>
+        </div>
+
+        ${isStaffView ? `
+          <div class="staff-status-bar">
+            <label for="ticket-status">Workflow Status</label>
+            <div class="staff-status-controls">
+              <select id="ticket-status" class="select">
+                <option value="open">Open</option>
+                <option value="in_progress">In progress</option>
+                <option value="closed">Closed</option>
+              </select>
+              <button type="button" class="btn-primary small" id="save-status">Update status</button>
+            </div>
+          </div>
+        ` : ""}
+
+        <div class="messages-list" id="messages-scroll">
+          ${messagesHtml}
+        </div>
+
+        ${canReply ? `
+          <form class="form-grid" id="reply-form">
+            <label class="field-label">
+              ${isStaffView ? "Send official Cake Studios reply" : "Add a reply or project update"}
+              <textarea id="reply-body" class="textarea" required minlength="1" maxlength="5000" rows="3" placeholder="${isStaffView ? "Write a studio update, share milestone links, or answer the client…" : "Write a reply, share feedback, or paste reference links…"}"></textarea>
+            </label>
+            <button type="submit" class="btn-primary">${isStaffView ? "Send staff reply ↗" : "Send reply ↗"}</button>
+          </form>
+        ` : `
+          <p class="muted" style="padding: 12px 0 0;">This ticket is marked closed. Open a new ticket anytime you need follow-up work.</p>
+        `}
+      </div>
+    `;
+
+    const msgContainer = target.querySelector("#messages-scroll");
+    if (msgContainer) {
+      msgContainer.scrollTop = msgContainer.scrollHeight;
+    }
+
+    target.querySelector("[data-back]").addEventListener("click", () => {
+      state.activeTicketId = null;
+      if (isStaffView) {
+        target.innerHTML = `<div class="empty-state">Select a ticket from the queue to inspect the brief, update its status, or send an official Cake Studios reply.</div>`;
+        renderFilteredStaffTickets();
+      } else {
+        show("#ticket-detail", false);
+        show("#customer-list-section", true);
+      }
+    });
+
+    if (isStaffView) {
+      const statusSelect = target.querySelector("#ticket-status");
+      const saveStatusBtn = target.querySelector("#save-status");
+      if (statusSelect) statusSelect.value = ticket.status;
+      if (saveStatusBtn) {
+        saveStatusBtn.addEventListener("click", async () => {
+          saveStatusBtn.disabled = true;
+          const newStatus = statusSelect.value;
+          try {
+            if (state.demoMode) {
+              ticket.status = newStatus;
+              ticket.updated_at = new Date().toISOString();
+            } else {
+              const { error } = await supabase
+                .from("tickets")
+                .update({ status: newStatus, updated_at: new Date().toISOString() })
+                .eq("id", id);
+              if (error) throw error;
+            }
+            notify(`Ticket status updated to ${statusLabel(newStatus)}.`, "success");
+            await loadStaffTickets();
+            await openTicket(id, true);
+          } catch (err) {
+            notify("Couldn't update status: " + err.message, "error");
+          } finally {
+            saveStatusBtn.disabled = false;
+          }
+        });
+      }
+    }
+
+    const replyForm = target.querySelector("#reply-form");
+    if (replyForm) {
+      replyForm.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const submitBtn = replyForm.querySelector("button[type='submit']");
+        const replyBodyEl = target.querySelector("#reply-body");
+        const bodyText = replyBodyEl.value.trim();
+        if (!bodyText) return;
+
+        submitBtn.disabled = true;
+        try {
+          if (state.demoMode) {
+            const now = new Date().toISOString();
+            if (!state.demoMessages[id]) state.demoMessages[id] = [];
+            state.demoMessages[id].push({
+              id: "m-" + Date.now(),
+              ticket_id: id,
+              author_id: state.user.id,
+              body: bodyText,
+              created_at: now
+            });
+            ticket.updated_at = now;
+          } else {
+            const { error } = await supabase
+              .from("ticket_messages")
+              .insert({
+                ticket_id: id,
+                author_id: state.user.id,
+                body: bodyText
+              });
+            if (error) throw error;
+          }
+
+          if (isStaffView) {
+            await loadStaffTickets();
+          } else {
+            await loadCustomerTickets();
+          }
+          await openTicket(id, isStaffView);
+        } catch (err) {
+          notify("Couldn't send reply: " + err.message, "error");
+        } finally {
+          submitBtn.disabled = false;
+        }
+      });
+    }
+
+    if (!isStaffView) {
+      show("#customer-list-section", false);
+      show("#new-ticket-panel", false);
+      show("#ticket-detail", true);
+    }
+  }
+
+  async function loadStaffTickets() {
+    if (state.demoMode) {
+      state.staffTickets = [...state.demoTickets].sort(
+        (a, b) => new Date(b.updated_at) - new Date(a.updated_at)
+      );
+      updateKpis("staff", state.staffTickets);
+      renderFilteredStaffTickets();
+      return;
+    }
+    if (!supabase) return;
+    const { data, error } = await supabase
+      .from("tickets")
+      .select("id,user_id,subject,department,status,created_at,updated_at")
+      .order("updated_at", { ascending: false });
+
+    if (error) {
+      $("#staff-list").innerHTML = `<div class="empty-state">Could not load staff inbox (${escapeHtml(error.message)}). Verify your user UUID is in <code>public.staff_members</code>.</div>`;
+      return;
+    }
+    state.staffTickets = data || [];
+    updateKpis("staff", state.staffTickets);
+    renderFilteredStaffTickets();
+  }
+
+  function renderFilteredStaffTickets() {
+    const query = ($("#staff-search")?.value || "").trim().toLowerCase();
+    const deptFilter = $("#staff-dept-filter")?.value || "all";
+    const statusFilter = $("#staff-status-filter")?.value || "all";
+
+    const filtered = state.staffTickets.filter((t) => {
+      if (deptFilter !== "all" && t.department !== deptFilter) return false;
+      if (statusFilter !== "all" && t.status !== statusFilter) return false;
+      if (query) {
+        const hay = `${t.subject} ${t.department} ${t.id} ${t.user_id}`.toLowerCase();
+        if (!hay.includes(query)) return false;
+      }
+      return true;
+    });
+
+    if (!filtered.length) {
+      $("#staff-list").innerHTML = `<div class="empty-state">No client tickets match the current filter.</div>`;
+      return;
+    }
+
+    $("#staff-list").innerHTML = filtered
+      .map((t) => renderTicketCard(t, t.id === state.activeTicketId))
+      .join("");
+
+    $("#staff-list").querySelectorAll("[data-ticket]").forEach((btn) => {
+      btn.addEventListener("click", () => openTicket(btn.dataset.ticket, true));
+    });
+  }
+
+  $("#staff-search")?.addEventListener("input", renderFilteredStaffTickets);
+  $("#staff-dept-filter")?.addEventListener("change", renderFilteredStaffTickets);
+  $("#staff-status-filter")?.addEventListener("change", renderFilteredStaffTickets);
+  $("#refresh")?.addEventListener("click", loadStaffTickets);
+
+  // Corner Muted-by-Default BGM Synthesizer
+  const bgmState = { ctx: null, playing: false, timer: null };
+  const bgmBtn = $("#bgm-toggle");
+  const bgmLabel = $("#bgm-label");
+
+  function playAmbientChord(ctx) {
+    const now = ctx.currentTime;
+    const notes = [220.0, 277.18, 329.63, 415.3];
+    notes.forEach((freq, idx) => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = idx % 2 === 0 ? "sine" : "triangle";
+      osc.frequency.setValueAtTime(freq, now);
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.linearRampToValueAtTime(0.015, now + 1.2);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + 4.2);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + 4.3);
+    });
+  }
+
+  bgmBtn?.addEventListener("click", () => {
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtx) return;
+
+    if (!bgmState.playing) {
+      if (!bgmState.ctx) bgmState.ctx = new AudioCtx();
+      if (bgmState.ctx.state === "suspended") bgmState.ctx.resume();
+      bgmState.playing = true;
+      playAmbientChord(bgmState.ctx);
+      bgmState.timer = setInterval(() => {
+        if (bgmState.playing && bgmState.ctx) playAmbientChord(bgmState.ctx);
+      }, 4400);
+      bgmBtn.classList.add("playing");
+      bgmBtn.setAttribute("aria-pressed", "true");
+      if (bgmLabel) bgmLabel.textContent = "BGM: ON";
+    } else {
+      bgmState.playing = false;
+      if (bgmState.timer) {
+        clearInterval(bgmState.timer);
+        bgmState.timer = null;
+      }
+      bgmBtn.classList.remove("playing");
+      bgmBtn.setAttribute("aria-pressed", "false");
+      if (bgmLabel) bgmLabel.textContent = "BGM: MUTED";
+    }
+  });
+
+  supabase?.auth.onAuthStateChange((event, session) => {
+    if (event === "PASSWORD_RECOVERY") {
+      show("#auth-view", true);
+      show("#app-view", false);
+      show("#auth-form", false);
+      show("#recovery-form", true);
+      if ($("#auth-title")) $("#auth-title").textContent = "Choose a new password";
+      if ($("#auth-subtitle")) $("#auth-subtitle").textContent = "Enter a new password for your Cake Studios account.";
+      return;
+    }
+    if (session?.user && !state.user && !state.demoMode) {
+      setTimeout(loadSession, 0);
+    }
+    if (!session && !state.demoMode) {
+      state.user = null;
+      state.staff = false;
+      $("#portal-shell")?.classList.remove("expanded-app");
+      show("#app-view", false);
+      show("#auth-view", true);
+    }
+  });
+
+  if (supabase) loadSession();
 }
-$("#refresh").addEventListener("click",loadStaffTickets);
-supabase?.auth.onAuthStateChange((_event,session)=>{
-  if(session?.user&&!state.user)setTimeout(loadSession,0);
-  if(!session){state.user=null;state.staff=false;show("#app-view",false);show("#auth-view",true);}
-});
-if(supabase)loadSession();
