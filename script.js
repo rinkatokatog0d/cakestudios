@@ -28,54 +28,67 @@ if (toggle && nav) {
 const year = document.getElementById("year");
 if (year) year.textContent = new Date().getFullYear();
 
-// Corner Muted-by-Default BGM Synthesizer (Web Audio API ambient studio pad)
-const bgmBtn = document.getElementById("bgm-toggle");
-const bgmLabel = document.getElementById("bgm-label");
-const bgmState = { ctx: null, playing: false, timer: null };
+// Smooth Obsidian & Strawberry-Pink Ambient Motion Backdrop
+const canvas = document.getElementById("hero-canvas");
+if (canvas && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+  const ctx = canvas.getContext("2d");
+  let w = 0;
+  let h = 0;
+  let t = 0;
 
-function playAmbientChord(ctx) {
-  const now = ctx.currentTime;
-  const notes = [220.0, 277.18, 329.63, 415.3];
-  notes.forEach((freq, idx) => {
-    const osc = ctx.createOscillator();
-    const gain = ctx.createGain();
-    osc.type = idx % 2 === 0 ? "sine" : "triangle";
-    osc.frequency.setValueAtTime(freq, now);
-    gain.gain.setValueAtTime(0.0001, now);
-    gain.gain.linearRampToValueAtTime(0.015, now + 1.2);
-    gain.gain.exponentialRampToValueAtTime(0.0001, now + 4.2);
-    osc.connect(gain);
-    gain.connect(ctx.destination);
-    osc.start(now);
-    osc.stop(now + 4.3);
-  });
-}
+  function resize() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    w = canvas.clientWidth;
+    h = canvas.clientHeight;
+    canvas.width = Math.floor(w * dpr);
+    canvas.height = Math.floor(h * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
 
-if (bgmBtn) {
-  bgmBtn.addEventListener("click", () => {
-    const AudioCtx = window.AudioContext || window.webkitAudioContext;
-    if (!AudioCtx) return;
+  resize();
+  window.addEventListener("resize", resize);
 
-    if (!bgmState.playing) {
-      if (!bgmState.ctx) bgmState.ctx = new AudioCtx();
-      if (bgmState.ctx.state === "suspended") bgmState.ctx.resume();
-      bgmState.playing = true;
-      playAmbientChord(bgmState.ctx);
-      bgmState.timer = setInterval(() => {
-        if (bgmState.playing && bgmState.ctx) playAmbientChord(bgmState.ctx);
-      }, 4400);
-      bgmBtn.classList.add("playing");
-      bgmBtn.setAttribute("aria-pressed", "true");
-      if (bgmLabel) bgmLabel.textContent = "BGM: ON";
-    } else {
-      bgmState.playing = false;
-      if (bgmState.timer) {
-        clearInterval(bgmState.timer);
-        bgmState.timer = null;
-      }
-      bgmBtn.classList.remove("playing");
-      bgmBtn.setAttribute("aria-pressed", "false");
-      if (bgmLabel) bgmLabel.textContent = "BGM: MUTED";
+  const orbs = [
+    { x: 0.22, y: 0.35, r: 340, color: "rgba(255, 77, 141, 0.14)", speed: 0.0007, phase: 0 },
+    { x: 0.78, y: 0.55, r: 380, color: "rgba(255, 143, 181, 0.12)", speed: 0.0005, phase: 2.1 },
+    { x: 0.52, y: 0.20, r: 280, color: "rgba(155, 44, 91, 0.16)", speed: 0.0009, phase: 4.2 }
+  ];
+
+  function draw() {
+    t += 1;
+    ctx.clearRect(0, 0, w, h);
+
+    // Subtle drifting light orbs
+    for (const o of orbs) {
+      const cx = w * o.x + Math.sin(t * o.speed + o.phase) * 70;
+      const cy = h * o.y + Math.cos(t * o.speed * 1.2 + o.phase) * 45;
+      const grad = ctx.createRadialGradient(cx, cy, 0, cx, cy, o.r);
+      grad.addColorStop(0, o.color);
+      grad.addColorStop(1, "rgba(9, 9, 14, 0)");
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.arc(cx, cy, o.r, 0, Math.PI * 2);
+      ctx.fill();
     }
-  });
+
+    // Flowing studio ribbon waves
+    for (let i = 0; i < 3; i++) {
+      ctx.beginPath();
+      ctx.strokeStyle = i === 0 ? "rgba(255, 77, 141, 0.14)" : "rgba(255, 143, 181, 0.08)";
+      ctx.lineWidth = 1.2;
+      for (let x = 0; x <= w; x += 24) {
+        const y =
+          h * (0.42 + i * 0.12) +
+          Math.sin(x * 0.004 + t * 0.012 + i * 1.4) * 34 +
+          Math.cos(x * 0.002 - t * 0.008) * 20;
+        if (x === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+    }
+
+    requestAnimationFrame(draw);
+  }
+
+  requestAnimationFrame(draw);
 }
