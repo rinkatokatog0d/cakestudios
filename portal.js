@@ -296,6 +296,35 @@ if (!window.__CAKE_PORTAL_BOOTED__) {
     if ($("#auth-message")) $("#auth-message").textContent = "";
   }
 
+  
+  async function startOAuth(provider) {
+    if (!supabase) {
+      notify("Supabase client is not configured.", "error");
+      return;
+    }
+    const gBtn = $("#oauth-google");
+    const dBtn = $("#oauth-discord");
+    if (gBtn) gBtn.disabled = true;
+    if (dBtn) dBtn.disabled = true;
+    try {
+      const redirectTo = location.origin.startsWith("http")
+        ? location.origin + location.pathname
+        : "https://cakestudios.pages.dev/portal.html";
+      const { error } = await supabase.auth.signInWithOAuth({
+        provider,
+        options: { redirectTo }
+      });
+      if (error) throw error;
+    } catch (err) {
+      notify(`Could not sign in with ${provider}: ${err.message || "Make sure provider is enabled in Supabase."}`, "error");
+      if (gBtn) gBtn.disabled = false;
+      if (dBtn) dBtn.disabled = false;
+    }
+  }
+
+  $("#oauth-google")?.addEventListener("click", () => startOAuth("google"));
+  $("#oauth-discord")?.addEventListener("click", () => startOAuth("discord"));
+
   $("#login-tab")?.addEventListener("click", () => authMode("login"));
   $("#signup-tab")?.addEventListener("click", () => authMode("signup"));
   $("#forgot")?.addEventListener("click", () => authMode("forgot"));
@@ -469,7 +498,8 @@ if (!window.__CAKE_PORTAL_BOOTED__) {
   function renderWorkspaceShell() {
     if (!state.user) return;
     if ($("#account-email")) $("#account-email").textContent = state.user.email || "";
-    const fullName = state.user.user_metadata?.full_name?.trim() || "";
+    const meta = state.user.user_metadata || {};
+    const fullName = (meta.full_name || meta.name || meta.user_name || meta.custom_claims?.global_name || "").trim();
     const first = fullName.split(/\s+/)[0];
     if ($("#welcome")) $("#welcome").textContent = first ? `Welcome, ${first}.` : "Welcome back.";
     show("#auth-view", false);
