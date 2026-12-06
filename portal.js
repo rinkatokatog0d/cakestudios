@@ -1359,11 +1359,10 @@ if (!window.__CAKE_PORTAL_BOOTED__) {
     const { data, error } = await supabase
       .from("studio_settings")
       .select("key, value")
-      .in("key", ["discord_webhook_all", "discord_webhook_gfx_motion"]);
+      .in("key", ["discord_webhook_all"]);
     if (error || !data) return;
     for (const row of data) {
       if (row.key === "discord_webhook_all" && $("#webhook-all")) $("#webhook-all").value = row.value || "";
-      if (row.key === "discord_webhook_gfx_motion" && $("#webhook-gfx")) $("#webhook-gfx").value = row.value || "";
     }
   }
 
@@ -1372,12 +1371,10 @@ if (!window.__CAKE_PORTAL_BOOTED__) {
     const btn = $("#save-webhooks-btn");
     btn.disabled = true;
     const allUrl = ($("#webhook-all")?.value || "").trim();
-    const gfxUrl = ($("#webhook-gfx")?.value || "").trim();
     try {
       if (!state.demoMode && supabase) {
         const rows = [
-          { key: "discord_webhook_all", value: allUrl },
-          { key: "discord_webhook_gfx_motion", value: gfxUrl }
+          { key: "discord_webhook_all", value: allUrl }
         ];
         const { error } = await supabase.from("studio_settings").upsert(rows, { onConflict: "key" });
         if (error) throw error;
@@ -1394,10 +1391,9 @@ if (!window.__CAKE_PORTAL_BOOTED__) {
     const btn = $("#test-webhooks-btn");
     btn.disabled = true;
     const allUrl = ($("#webhook-all")?.value || "").trim();
-    const gfxUrl = ($("#webhook-gfx")?.value || "").trim();
 
-    if (!allUrl && !gfxUrl) {
-      notify("Paste at least one Discord Webhook URL first.", "error");
+    if (!allUrl) {
+      notify("Paste your All-Orders Discord Webhook URL first.", "error");
       btn.disabled = false;
       return;
     }
@@ -1411,8 +1407,7 @@ if (!window.__CAKE_PORTAL_BOOTED__) {
     try {
       // Auto-save entered URLs first so studio_settings is up to date
       const { error: saveErr } = await supabase.from("studio_settings").upsert([
-        { key: "discord_webhook_all", value: allUrl },
-        { key: "discord_webhook_gfx_motion", value: gfxUrl }
+        { key: "discord_webhook_all", value: allUrl }
       ], { onConflict: "key" });
       if (saveErr) throw saveErr;
 
@@ -1430,7 +1425,7 @@ if (!window.__CAKE_PORTAL_BOOTED__) {
       } else {
         // Fallback: test Discord webhook directly from browser if Edge Function isn't deployed yet
         let directCount = 0;
-        const targets = [allUrl, gfxUrl].filter((u) => u.startsWith("https://"));
+        const targets = [allUrl].filter((u) => u.startsWith("https://"));
         for (const u of targets) {
           const res = await fetch(u, {
             method: "POST",
