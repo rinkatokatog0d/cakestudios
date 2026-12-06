@@ -27,6 +27,7 @@ if (!window.__CAKE_PORTAL_BOOTED__) {
     role: "client",
     departments: [],
     staffMembers: [],
+    realtimeChannel: null,
     staffViewingAsClient: false,
     mode: "login",
     demoMode: false,
@@ -124,6 +125,85 @@ if (!window.__CAKE_PORTAL_BOOTED__) {
       ]
     }
   };
+
+  async function uploadAttachments(fileInput, ticketId) {
+    if (!fileInput || !fileInput.files || !fileInput.files.length) return [];
+    const uploaded = [];
+    for (const file of Array.from(fileInput.files)) {
+      if (file.size > 10 * 1024 * 1024) {
+        notify(`Skipped ${file.name}: file exceeds 10MB limit.`, "error");
+        continue;
+      }
+      if (state.demoMode || !supabase) {
+        uploaded.push({
+          name: file.name,
+          type: file.type || "application/octet-stream",
+          url: URL.createObjectURL(file)
+        });
+        continue;
+      }
+      const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "_");
+      const path = `${ticketId}/${Date.now()}_${safeName}`;
+      const { error: upErr } = await supabase.storage
+        .from("ticket-attachments")
+        .upload(path, file, { upsert: false });
+      if (upErr) {
+        notify(`Could not upload ${file.name}: ${upErr.message}`, "error");
+        continue;
+      }
+      const { data: pub } = supabase.storage.from("ticket-attachments").getPublicUrl(path);
+      uploaded.push({
+        name: file.name,
+        type: file.type || "application/octet-stream",
+        url: pub.publicUrl
+      });
+    }
+    return uploaded;
+  }
+
+  function renderAttachmentsHtml(attachments) {
+    if (!Array.isArray(attachments) || !attachments.length) return "";
+    return `<div class="attach-list">${attachments.map((a) => {
+      const isImg = (a.type || "").startsWith("image/") || /\.(png|jpe?g|gif|webp|svg)$/i.test(a.name || "");
+      if (isImg) {
+        return `<a href="${escapeHtml(a.url)}" target="_blank" rel="noopener noreferrer" title="${escapeHtml(a.name)}"><img class="attach-img" src="${escapeHtml(a.url)}" alt="${escapeHtml(a.name)}"></a>`;
+      }
+      return `<a class="attach-pill" href="${escapeHtml(a.url)}" target="_blank" rel="noopener noreferrer">📎 ${escapeHtml(a.name)}</a>`;
+    }).join("")}</div>`;
+  }
+
+  function renderQuoteHtml(m, isStaffView) {
+    const q = m.quote_data || {};
+    const status = q.status || "pending";
+    const statusBadge = status === "approved"
+      ? '<span class="status closed">APPROVED</span>'
+      : status === "changes_requested"
+        ? '<span class="status in_progress">CHANGES REQUESTED</span>'
+        : '<span class="status open">PENDING APPROVAL</span>';
+    const items = Array.isArray(q.items) ? q.items : [];
+    const canRespond = !isStaffView && status === "pending";
+    return `
+      <div class="quote-card">
+        <div class="quote-top">
+          <div>
+            <div class="eyebrow" style="margin-bottom:4px;">OFFICIAL STUDIO QUOTE</div>
+            <div class="quote-price">${escapeHtml(q.price || "TBD")}</div>
+          </div>
+          <div style="text-align:right;">
+            ${statusBadge}
+            <div class="quote-eta" style="margin-top:6px;">ETA: ${escapeHtml(q.eta || "Agreed scope")}</div>
+          </div>
+        </div>
+        ${items.length ? `<ul class="quote-items">${items.map((it) => `<li>${escapeHtml(it)}</li>`).join("")}</ul>` : ""}
+        ${canRespond ? `
+          <div class="quote-actions">
+            <button type="button" class="btn-primary small" data-quote-act="approved" data-msg-id="${escapeHtml(m.id)}">Approve Quote ✓</button>
+            <button type="button" class="btn-secondary" data-quote-act="changes_requested" data-msg-id="${escapeHtml(m.id)}">Request Changes</button>
+          </div>
+        ` : ""}
+      </div>
+    `;
+  }
 
   const escapeHtml = (v = "") =>
     String(v).replace(/[&<>"']/g, (c) => ({
@@ -348,6 +428,7 @@ if (!window.__CAKE_PORTAL_BOOTED__) {
     if (!state.staff) return;
     state.staffViewingAsClient = !state.staffViewingAsClient;
     updateRoleViewVisibility();
+    startRealtime();
   });
 
   function updateRoleViewVisibility() {
@@ -394,6 +475,7 @@ if (!window.__CAKE_PORTAL_BOOTED__) {
     show("#auth-view", false);
     show("#app-view", true);
     updateRoleViewVisibility();
+    startRealtime();
   }
 
   async function loadSession() {
@@ -566,12 +648,15 @@ if (!window.__CAKE_PORTAL_BOOTED__) {
           updated_at: now
         };
         state.demoTickets.unshift(newTicket);
+        const atts = await uploadAttachments($("#ticket-files"), newId);
         state.demoMessages[newId] = [
           {
             id: "m-" + Date.now(),
             ticket_id: newId,
             author_id: state.user.id,
             body,
+            attachments: atts,
+            msg_type: "message",
             created_at: now
           }
         ];
@@ -596,12 +681,14 @@ if (!window.__CAKE_PORTAL_BOOTED__) {
 
       if (error) throw error;
 
+      const atts = await uploadAttachments($("#ticket-files"), data.id);
       const { error: msgError } = await supabase
         .from("ticket_messages")
         .insert({
           ticket_id: data.id,
           author_id: state.user.id,
-          body
+          body,
+          attachments: atts
         });
 
       if (msgError) throw msgError;
@@ -651,7 +738,7 @@ if (!window.__CAKE_PORTAL_BOOTED__) {
 
       const { data: mData, error: mErr } = await supabase
         .from("ticket_messages")
-        .select("id,author_id,body,created_at")
+        .select("id,author_id,body,attachments,msg_type,quote_data,created_at")
         .eq("ticket_id", id)
         .order("created_at", { ascending: true });
 
@@ -678,6 +765,9 @@ if (!window.__CAKE_PORTAL_BOOTED__) {
             ? (isOwnMessage ? "Cake Studios Staff (You)" : "Client")
             : (isOwnMessage ? "You" : "Cake Studios Staff");
 
+          const extraHtml = m.msg_type === "quote"
+            ? renderQuoteHtml(m, isStaffView)
+            : renderAttachmentsHtml(m.attachments);
           return `
             <article class="msg ${isStaffAuthor ? "staff-msg" : ""}">
               <div class="msg-head">
@@ -685,6 +775,7 @@ if (!window.__CAKE_PORTAL_BOOTED__) {
                 <time>${escapeHtml(dateText(m.created_at))}</time>
               </div>
               <p>${escapeHtml(m.body)}</p>
+              ${extraHtml}
             </article>
           `;
         }).join("")
@@ -699,7 +790,7 @@ if (!window.__CAKE_PORTAL_BOOTED__) {
             ← ${isStaffView ? "Close thread" : "Back to all tickets"}
           </button>
           <div style="display:flex;align-items:center;gap:8px;">
-            <span class="dept-pill">${escapeHtml(ticket.department)}</span>
+            <span class="live-badge"><i></i>LIVE</span><span class="dept-pill">${escapeHtml(ticket.department)}</span>
             ${statusTag(ticket.status)}
           </div>
         </div>
@@ -731,11 +822,28 @@ if (!window.__CAKE_PORTAL_BOOTED__) {
         </div>
 
         ${canReply ? `
+          ${isStaffView ? `
+            <div style="margin-bottom:10px;">
+              <button type="button" id="toggle-quote-btn" class="btn-secondary" style="padding:7px 12px;font-size:11px;">+ Attach Official Studio Quote</button>
+            </div>
+            <form id="quote-drawer" class="quote-drawer hidden">
+              <div class="quote-row-2">
+                <label class="field-label">Quote Price<input id="q-price" class="input" required placeholder="e.g. $120 or ₹4,500"></label>
+                <label class="field-label">Turnaround ETA<input id="q-eta" class="input" required placeholder="e.g. 3–5 Days"></label>
+              </div>
+              <label class="field-label">Deliverables (one per line)<textarea id="q-items" class="textarea" rows="3" required placeholder="Custom Logo Suite&#10;Source SVG &amp; Transparent PNG&#10;2 Revision Rounds"></textarea></label>
+              <button type="submit" class="btn-primary small" id="send-quote-btn">Send Official Quote Card ↗</button>
+            </form>
+          ` : ""}
           <form class="form-grid" id="reply-form">
             <label class="field-label">
               ${isStaffView ? "Send official Cake Studios reply" : "Add a reply or project update"}
               <textarea id="reply-body" class="textarea" required minlength="1" maxlength="5000" rows="3" placeholder="${isStaffView ? "Write a studio update, share milestone links, or answer the client…" : "Write a reply, share feedback, or paste reference links…"}"></textarea>
             </label>
+            <div class="file-drop">
+              <input type="file" id="reply-files" multiple accept="image/*,.pdf,.zip,.txt,.mp4">
+              <span class="muted">Attach files (max 10MB)</span>
+            </div>
             <button type="submit" class="btn-primary">${isStaffView ? "Send staff reply ↗" : "Send reply ↗"}</button>
           </form>
         ` : `
@@ -802,6 +910,7 @@ if (!window.__CAKE_PORTAL_BOOTED__) {
 
         submitBtn.disabled = true;
         try {
+          const atts = await uploadAttachments(target.querySelector("#reply-files"), id);
           if (state.demoMode) {
             const now = new Date().toISOString();
             if (!state.demoMessages[id]) state.demoMessages[id] = [];
@@ -810,6 +919,8 @@ if (!window.__CAKE_PORTAL_BOOTED__) {
               ticket_id: id,
               author_id: state.user.id,
               body: bodyText,
+              attachments: atts,
+              msg_type: "message",
               created_at: now
             });
             ticket.updated_at = now;
@@ -819,7 +930,8 @@ if (!window.__CAKE_PORTAL_BOOTED__) {
               .insert({
                 ticket_id: id,
                 author_id: state.user.id,
-                body: bodyText
+                body: bodyText,
+                attachments: atts
               });
             if (error) throw error;
           }
@@ -834,6 +946,77 @@ if (!window.__CAKE_PORTAL_BOOTED__) {
           notify("Couldn't send reply: " + err.message, "error");
         } finally {
           submitBtn.disabled = false;
+        }
+      });
+    }
+
+
+    target.querySelectorAll("[data-quote-act]").forEach((qBtn) => {
+      qBtn.addEventListener("click", async () => {
+        const msgId = qBtn.dataset.msgId;
+        const decision = qBtn.dataset.quoteAct;
+        qBtn.disabled = true;
+        try {
+          if (state.demoMode) {
+            const msg = (state.demoMessages[id] || []).find((x) => x.id === msgId);
+            if (msg && msg.quote_data) msg.quote_data.status = decision;
+          } else {
+            const { error } = await supabase.rpc("respond_to_quote", { p_message_id: msgId, p_decision: decision });
+            if (error) throw error;
+          }
+          notify(decision === "approved" ? "Quote approved!" : "Requested changes on quote.", "success");
+          await openTicket(id, isStaffView);
+        } catch (err) {
+          notify("Could not update quote: " + err.message, "error");
+        } finally {
+          qBtn.disabled = false;
+        }
+      });
+    });
+
+    const toggleQuoteBtn = target.querySelector("#toggle-quote-btn");
+    const quoteDrawer = target.querySelector("#quote-drawer");
+    if (toggleQuoteBtn && quoteDrawer) {
+      toggleQuoteBtn.addEventListener("click", () => quoteDrawer.classList.toggle("hidden"));
+      quoteDrawer.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const qBtn = target.querySelector("#send-quote-btn");
+        qBtn.disabled = true;
+        const price = target.querySelector("#q-price").value.trim();
+        const eta = target.querySelector("#q-eta").value.trim();
+        const items = target.querySelector("#q-items").value.split("\n").map((s) => s.trim()).filter(Boolean);
+        const quotePayload = { price, eta, items, status: "pending" };
+        try {
+          if (state.demoMode) {
+            const now = new Date().toISOString();
+            if (!state.demoMessages[id]) state.demoMessages[id] = [];
+            state.demoMessages[id].push({
+              id: "m-" + Date.now(),
+              ticket_id: id,
+              author_id: state.user.id,
+              body: `Official quote sent: ${price} (${eta})`,
+              msg_type: "quote",
+              quote_data: quotePayload,
+              created_at: now
+            });
+            ticket.updated_at = now;
+          } else {
+            const { error } = await supabase.from("ticket_messages").insert({
+              ticket_id: id,
+              author_id: state.user.id,
+              body: `Official quote sent: ${price} (${eta})`,
+              msg_type: "quote",
+              quote_data: quotePayload
+            });
+            if (error) throw error;
+          }
+          notify("Official quote card sent to client!", "success");
+          if (isStaffView) await loadStaffTickets();
+          await openTicket(id, isStaffView);
+        } catch (err) {
+          notify("Couldn't send quote: " + err.message, "error");
+        } finally {
+          qBtn.disabled = false;
         }
       });
     }
@@ -1025,6 +1208,7 @@ if (!window.__CAKE_PORTAL_BOOTED__) {
     show("#staff-inbox-panel", false);
     show("#staff-roles-panel", true);
     await loadTeamRoles();
+    await loadWebhookSettings();
   });
 
   $("#preset-gfx-motion")?.addEventListener("click", () => {
@@ -1100,11 +1284,13 @@ if (!window.__CAKE_PORTAL_BOOTED__) {
         if (state.demoMode) {
           state.staffMembers = state.staffMembers.filter((x) => x.user_id !== uid);
           await loadTeamRoles();
+    await loadWebhookSettings();
           return;
         }
         const { error } = await supabase.from("staff_members").delete().eq("user_id", uid);
         if (error) notify("Could not remove role: " + error.message, "error");
-        else { notify("Staff role removed.", "success"); await loadTeamRoles(); }
+        else { notify("Staff role removed.", "success"); await loadTeamRoles();
+    await loadWebhookSettings(); }
       });
     });
   }
@@ -1127,6 +1313,7 @@ if (!window.__CAKE_PORTAL_BOOTED__) {
         else state.staffMembers.push(rec);
         notify("Role saved in preview mode.", "success");
         await loadTeamRoles();
+    await loadWebhookSettings();
       } else {
         const { error } = await supabase
           .from("staff_members")
@@ -1134,6 +1321,7 @@ if (!window.__CAKE_PORTAL_BOOTED__) {
         if (error) throw error;
         notify("Team role & email notifications saved!", "success");
         await loadTeamRoles();
+    await loadWebhookSettings();
       }
       $("#role-form").reset();
     } catch (err) {
@@ -1141,6 +1329,82 @@ if (!window.__CAKE_PORTAL_BOOTED__) {
     } finally {
       btn.disabled = false;
     }
+  });
+
+
+  function startRealtime() {
+    if (!supabase || state.demoMode || state.realtimeChannel) return;
+    state.realtimeChannel = supabase
+      .channel("cake-portal-live")
+      .on("postgres_changes", { event: "*", schema: "public", table: "tickets" }, () => {
+        if (state.staff && !state.staffViewingAsClient) loadStaffTickets();
+        else loadCustomerTickets();
+      })
+      .on("postgres_changes", { event: "INSERT", schema: "public", table: "ticket_messages" }, (payload) => {
+        const msg = payload.new;
+        if (msg && msg.ticket_id === state.activeTicketId && msg.author_id !== state.user?.id) {
+          const isStaffView = state.staff && !state.staffViewingAsClient;
+          const draft = document.querySelector("#reply-body")?.value || "";
+          openTicket(state.activeTicketId, isStaffView).then(() => {
+            const rb = document.querySelector("#reply-body");
+            if (rb && draft) rb.value = draft;
+          });
+        }
+      })
+      .subscribe();
+  }
+
+  async function loadWebhookSettings() {
+    if (state.demoMode || !supabase) return;
+    const { data, error } = await supabase
+      .from("studio_settings")
+      .select("key, value")
+      .in("key", ["discord_webhook_all", "discord_webhook_gfx_motion"]);
+    if (error || !data) return;
+    for (const row of data) {
+      if (row.key === "discord_webhook_all" && $("#webhook-all")) $("#webhook-all").value = row.value || "";
+      if (row.key === "discord_webhook_gfx_motion" && $("#webhook-gfx")) $("#webhook-gfx").value = row.value || "";
+    }
+  }
+
+  $("#webhook-form")?.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const btn = $("#save-webhooks-btn");
+    btn.disabled = true;
+    const allUrl = ($("#webhook-all")?.value || "").trim();
+    const gfxUrl = ($("#webhook-gfx")?.value || "").trim();
+    try {
+      if (!state.demoMode && supabase) {
+        const rows = [
+          { key: "discord_webhook_all", value: allUrl },
+          { key: "discord_webhook_gfx_motion", value: gfxUrl }
+        ];
+        const { error } = await supabase.from("studio_settings").upsert(rows, { onConflict: "key" });
+        if (error) throw error;
+      }
+      notify("Discord webhook alerts saved!", "success");
+    } catch (err) {
+      notify("Couldn't save webhooks: " + err.message, "error");
+    } finally {
+      btn.disabled = false;
+    }
+  });
+
+  $("#test-webhooks-btn")?.addEventListener("click", async () => {
+    if (!supabase || state.demoMode) {
+      notify("Preview mode: test ping simulated!", "info");
+      return;
+    }
+    const { error } = await supabase.functions.invoke("ticket-notify", {
+      body: {
+        id: "TEST-0000",
+        department: "Cake Graphics",
+        subject: "Test Order Alert from Cake Studios Portal",
+        preview_body: "Your Discord Webhook integration is active!"
+      }
+    });
+    if (error) notify("Test ping failed (deploy ticket-notify Edge Function first): " + error.message, "error");
+    else notify("Test alert dispatched to configured Discord webhooks!", "success");
   });
 
 }
