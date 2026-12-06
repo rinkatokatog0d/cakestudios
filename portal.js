@@ -1432,6 +1432,8 @@ if (!window.__CAKE_PORTAL_BOOTED__) {
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
               username: "Cake Studios Portal",
+              content: "<@&1557459667427532811>",
+              allowed_mentions: { roles: ["1557459667427532811"] },
               embeds: [{
                 title: "Test Order Alert from Cake Studios Portal",
                 description: "Your Discord Webhook URL works! Deploy `ticket-notify` in Supabase Edge Functions so client tickets trigger this automatically.",
