@@ -1357,12 +1357,11 @@ h1 em, h2 em {
 .hero-logo-showcase {
   position: relative;
   z-index: 3;
-  width: min(370px, 84%);
-  padding: 28px 24px;
-  border-radius: 22px;
-  background: radial-gradient(circle at 50% 45%, rgba(25, 17, 28, 0.92), rgba(9, 9, 14, 0.96));
-  border: 1px solid rgba(255, 143, 181, 0.28);
-  box-shadow: 0 28px 70px rgba(0, 0, 0, 0.78), 0 0 60px rgba(255, 77, 141, 0.16);
+  width: min(320px, 78%);
+  padding: 0;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
   display: grid;
   place-items: center;
 }
