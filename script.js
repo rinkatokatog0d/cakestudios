@@ -94,20 +94,6 @@ if (canvas && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
 }
 
 
-// Top Scroll Progress Bar
-const progressEl = document.getElementById("scroll-progress");
-if (progressEl) {
-  const updateProgress = () => {
-    const doc = document.documentElement;
-    const max = doc.scrollHeight - window.innerHeight;
-    const pct = max > 0 ? Math.min(100, Math.max(0, (window.scrollY / max) * 100)) : 0;
-    progressEl.style.width = pct.toFixed(2) + "%";
-  };
-  updateProgress();
-  window.addEventListener("scroll", updateProgress, { passive: true });
-  window.addEventListener("resize", updateProgress);
-}
-
 // Smooth Scroll-Reveal Entrance Animations
 const revealTargets = document.querySelectorAll(".service-card, .work-card, .process-step, .pricing-inner, .about-section, .faq-list details, .contact-inner");
 if (revealTargets.length) {
