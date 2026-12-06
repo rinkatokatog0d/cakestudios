@@ -1351,9 +1351,30 @@
       .quote-row-2 { grid-template-columns: 1fr; }
     }
 
+
+    .portal-bg-photo {
+      position: fixed;
+      inset: -4%;
+      background-image: url("assets/hero-bg.jpg");
+      background-size: cover;
+      background-position: center;
+      opacity: 0.22;
+      pointer-events: none;
+      z-index: -2;
+    }
+    .portal-bg-vignette {
+      position: fixed;
+      inset: 0;
+      background: radial-gradient(ellipse 75% 75% at 60% 35%, rgba(11, 9, 13, 0.3), rgba(11, 9, 13, 0.88) 85%);
+      pointer-events: none;
+      z-index: -1;
+    }
+
   </style>
 </head>
 <body>
+  <div class="portal-bg-photo" aria-hidden="true"></div>
+  <div class="portal-bg-vignette" aria-hidden="true"></div>
   <header class="topbar">
     <a class="brand" href="https://cakestudios.pages.dev/" aria-label="Cake Studios Home">
       <img
