@@ -24,6 +24,9 @@ if (!window.__CAKE_PORTAL_BOOTED__) {
   const state = {
     user: null,
     staff: false,
+    role: "client",
+    departments: [],
+    staffMembers: [],
     staffViewingAsClient: false,
     mode: "login",
     demoMode: false,
@@ -298,6 +301,12 @@ if (!window.__CAKE_PORTAL_BOOTED__) {
   function startDemoSession(asStaff) {
     state.demoMode = true;
     state.staff = asStaff;
+    state.role = asStaff ? "admin" : "client";
+    state.departments = asStaff ? ["Cake Developments", "Cake Graphics", "Cake Motion", "Cake Digital", "General"] : [];
+    state.staffMembers = [
+      { user_id: "demo-staff-uuid", display_name: "RIN G0D", role: "admin", departments: ["Cake Developments", "Cake Graphics", "Cake Motion", "Cake Digital", "General"], notification_email: "cake.studioshq@gmail.com" },
+      { user_id: "demo-gfx-uuid", display_name: "Graphics & Clipping Lead", role: "staff", departments: ["Cake Graphics", "Cake Motion"], notification_email: "gfx.clipping@example.com" }
+    ];
     state.staffViewingAsClient = false;
     state.user = {
       id: asStaff ? "demo-staff-uuid" : "demo-client-uuid",
@@ -354,8 +363,14 @@ if (!window.__CAKE_PORTAL_BOOTED__) {
     }
     if ($("#role-badge")) {
       $("#role-badge").textContent = state.staff
-        ? (showStaff ? "STAFF INBOX" : "STAFF (CLIENT VIEW)")
+        ? (showStaff ? (state.role === "admin" ? "ADMIN" : "STAFF") : "STAFF (CLIENT VIEW)")
         : "CLIENT ACCOUNT";
+    }
+    renderDiscordRolePills(showStaff);
+    show("#staff-subtabs", showStaff && state.role === "admin");
+    if (showStaff && state.role !== "admin") {
+      show("#staff-inbox-panel", true);
+      show("#staff-roles-panel", false);
     }
     if ($("#toggle-role-view")) {
       $("#toggle-role-view").textContent = showStaff
@@ -391,8 +406,17 @@ if (!window.__CAKE_PORTAL_BOOTED__) {
       return;
     }
     state.user = session.user;
-    const { data: isStaff, error } = await supabase.rpc("is_cake_staff");
-    state.staff = !error && isStaff === true;
+    const { data: profile, error: profErr } = await supabase.rpc("get_my_staff_profile");
+    if (!profErr && profile && typeof profile.is_staff === "boolean") {
+      state.staff = profile.is_staff;
+      state.role = profile.role || (profile.is_staff ? "admin" : "client");
+      state.departments = Array.isArray(profile.departments) ? profile.departments : [];
+    } else {
+      const { data: isStaff, error } = await supabase.rpc("is_cake_staff");
+      state.staff = !error && isStaff === true;
+      state.role = state.staff ? "admin" : "client";
+      state.departments = state.staff ? ["Cake Developments", "Cake Graphics", "Cake Motion", "Cake Digital", "General"] : [];
+    }
     state.staffViewingAsClient = false;
     renderWorkspaceShell();
   }
@@ -582,6 +606,11 @@ if (!window.__CAKE_PORTAL_BOOTED__) {
 
       if (msgError) throw msgError;
 
+      try {
+        await supabase.functions.invoke("ticket-notify", {
+          body: { id: data.id, department, subject, preview_body: body }
+        });
+      } catch (_notifyErr) {}
       $("#ticket-form").reset();
       show("#new-ticket-panel", false);
       show("#customer-list-section", true);
@@ -947,4 +976,171 @@ if (!window.__CAKE_PORTAL_BOOTED__) {
   });
 
   if (supabase) loadSession();
+
+  function deptClass(d) {
+    if (d === "Cake Graphics") return "dept-gfx";
+    if (d === "Cake Motion") return "dept-motion";
+    if (d === "Cake Developments") return "dept-dev";
+    if (d === "Cake Digital") return "dept-digital";
+    return "";
+  }
+
+  function renderDiscordRolePills(showStaff) {
+    const box = $("#staff-role-pills");
+    if (!box) return;
+    if (!state.staff || !showStaff) {
+      show(box, false);
+      return;
+    }
+    const pills = [];
+    if (state.role === "admin") {
+      pills.push('<span class="d-role admin"><i></i>ADMIN · ALL ORDERS</span>');
+    } else {
+      state.departments.forEach((d) => {
+        pills.push(`<span class="d-role ${deptClass(d)}"><i></i>${escapeHtml(d.toUpperCase())}</span>`);
+      });
+    }
+    if (state.user?.id) {
+      pills.push(`<span class="d-role" title="Your User UUID">UUID: ${escapeHtml(String(state.user.id).slice(0, 8))}…</span>`);
+    }
+    box.innerHTML = pills.join("");
+    show(box, true);
+    if ($("#staff-scope-desc")) {
+      $("#staff-scope-desc").textContent = state.role === "admin"
+        ? "Admin access: viewing all client orders across all 4 departments."
+        : `Department access: viewing ${state.departments.join(", ") || "assigned"} tickets.`;
+    }
+  }
+
+  $("#tab-inbox")?.addEventListener("click", () => {
+    $("#tab-inbox").classList.add("active");
+    $("#tab-roles")?.classList.remove("active");
+    show("#staff-inbox-panel", true);
+    show("#staff-roles-panel", false);
+  });
+
+  $("#tab-roles")?.addEventListener("click", async () => {
+    $("#tab-roles").classList.add("active");
+    $("#tab-inbox")?.classList.remove("active");
+    show("#staff-inbox-panel", false);
+    show("#staff-roles-panel", true);
+    await loadTeamRoles();
+  });
+
+  $("#preset-gfx-motion")?.addEventListener("click", () => {
+    if ($("#role-level")) $("#role-level").value = "staff";
+    if ($("#role-display-name") && !$("#role-display-name").value) {
+      $("#role-display-name").value = "Graphics & Clipping Lead";
+    }
+    document.querySelectorAll("#role-dept-checks input[type='checkbox']").forEach((cb) => {
+      cb.checked = cb.value === "Cake Graphics" || cb.value === "Cake Motion";
+    });
+  });
+
+  async function loadTeamRoles() {
+    const list = $("#team-list");
+    if (!list) return;
+    let members = [];
+    if (state.demoMode) {
+      members = state.staffMembers;
+    } else if (supabase) {
+      const { data, error } = await supabase
+        .from("staff_members")
+        .select("user_id,role,departments,display_name,notification_email,created_at")
+        .order("created_at", { ascending: true });
+      if (error) {
+        list.innerHTML = `<div class="empty-state">Run the updated <code>supabase/schema.sql</code> in Supabase SQL Editor to enable Team &amp; Roles management (${escapeHtml(error.message)}).</div>`;
+        return;
+      }
+      members = data || [];
+    }
+
+    if (!members.length) {
+      list.innerHTML = `<div class="empty-state">No staff roles configured yet.</div>`;
+      return;
+    }
+
+    list.innerHTML = members.map((m) => {
+      const rolesHtml = m.role === "admin"
+        ? '<span class="d-role admin"><i></i>ADMIN</span>'
+        : (m.departments || []).map((d) => `<span class="d-role ${deptClass(d)}"><i></i>${escapeHtml(d)}</span>`).join("");
+      return `
+        <div class="team-card">
+          <div>
+            <strong>${escapeHtml(m.display_name || "Team Member")}</strong>
+            <small>UUID: <code>${escapeHtml(m.user_id)}</code></small>
+            <small>Alerts: ${escapeHtml(m.notification_email || "No notification email set")}</small>
+            <div class="discord-roles">${rolesHtml}</div>
+          </div>
+          <div class="app-head-controls">
+            <button type="button" class="btn-secondary" data-edit-role="${escapeHtml(m.user_id)}" style="padding:6px 10px;font-size:11px;">Edit</button>
+            ${m.user_id !== state.user?.id ? `<button type="button" class="btn-secondary" data-del-role="${escapeHtml(m.user_id)}" style="padding:6px 10px;font-size:11px;color:#fda4af;">Remove</button>` : ""}
+          </div>
+        </div>
+      `;
+    }).join("");
+
+    list.querySelectorAll("[data-edit-role]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const m = members.find((x) => x.user_id === btn.dataset.editRole);
+        if (!m) return;
+        $("#role-user-id").value = m.user_id;
+        $("#role-display-name").value = m.display_name || "";
+        $("#role-email").value = m.notification_email || "";
+        $("#role-level").value = m.role || "staff";
+        document.querySelectorAll("#role-dept-checks input[type='checkbox']").forEach((cb) => {
+          cb.checked = Array.isArray(m.departments) && m.departments.includes(cb.value);
+        });
+      });
+    });
+
+    list.querySelectorAll("[data-del-role]").forEach((btn) => {
+      btn.addEventListener("click", async () => {
+        const uid = btn.dataset.delRole;
+        if (state.demoMode) {
+          state.staffMembers = state.staffMembers.filter((x) => x.user_id !== uid);
+          await loadTeamRoles();
+          return;
+        }
+        const { error } = await supabase.from("staff_members").delete().eq("user_id", uid);
+        if (error) notify("Could not remove role: " + error.message, "error");
+        else { notify("Staff role removed.", "success"); await loadTeamRoles(); }
+      });
+    });
+  }
+
+  $("#role-form")?.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const btn = $("#save-role-btn");
+    btn.disabled = true;
+    const user_id = $("#role-user-id").value.trim();
+    const display_name = $("#role-display-name").value.trim();
+    const notification_email = $("#role-email").value.trim();
+    const role = $("#role-level").value;
+    const departments = Array.from(document.querySelectorAll("#role-dept-checks input[type='checkbox']:checked")).map((cb) => cb.value);
+
+    try {
+      if (state.demoMode) {
+        const idx = state.staffMembers.findIndex((x) => x.user_id === user_id);
+        const rec = { user_id, display_name, notification_email, role, departments };
+        if (idx >= 0) state.staffMembers[idx] = rec;
+        else state.staffMembers.push(rec);
+        notify("Role saved in preview mode.", "success");
+        await loadTeamRoles();
+      } else {
+        const { error } = await supabase
+          .from("staff_members")
+          .upsert({ user_id, display_name, notification_email, role, departments }, { onConflict: "user_id" });
+        if (error) throw error;
+        notify("Team role & email notifications saved!", "success");
+        await loadTeamRoles();
+      }
+      $("#role-form").reset();
+    } catch (err) {
+      notify("Couldn't save role: " + err.message, "error");
+    } finally {
+      btn.disabled = false;
+    }
+  });
+
 }
