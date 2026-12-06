@@ -12,6 +12,12 @@ alter table public.staff_members
   add column if not exists display_name text,
   add column if not exists notification_email text;
 
+create table if not exists public.studio_settings (
+  key text primary key,
+  value text not null,
+  updated_at timestamptz not null default now()
+);
+
 create table if not exists public.tickets (
   id uuid primary key default gen_random_uuid(),
   user_id uuid not null references auth.users(id) on delete cascade,
@@ -29,6 +35,12 @@ create table if not exists public.ticket_messages (
   body text not null check (char_length(body) between 1 and 5000),
   created_at timestamptz not null default now()
 );
+
+-- Attachments & Official Quote Cards support on ticket_messages
+alter table public.ticket_messages
+  add column if not exists attachments jsonb not null default '[]'::jsonb,
+  add column if not exists msg_type text not null default 'message' check (msg_type in ('message', 'quote')),
+  add column if not exists quote_data jsonb;
 
 create index if not exists tickets_user_updated_idx on public.tickets(user_id, updated_at desc);
 create index if not exists ticket_messages_ticket_created_idx on public.ticket_messages(ticket_id, created_at);
@@ -107,12 +119,46 @@ returns jsonb language sql security definer set search_path = '' stable as $$
   );
 $$;
 
+-- Allows a ticket owner to Approve or Request Changes on a studio quote card
+create or replace function public.respond_to_quote(p_message_id uuid, p_decision text)
+returns void language plpgsql security definer set search_path = '' as $$
+declare
+  v_ticket_id uuid;
+  v_owner_id uuid;
+begin
+  if p_decision not in ('approved', 'changes_requested') then
+    raise exception 'Invalid quote decision';
+  end if;
+
+  select m.ticket_id, t.user_id
+  into v_ticket_id, v_owner_id
+  from public.ticket_messages m
+  join public.tickets t on t.id = m.ticket_id
+  where m.id = p_message_id and m.msg_type = 'quote';
+
+  if v_ticket_id is null then
+    raise exception 'Quote not found';
+  end if;
+
+  if v_owner_id <> (select auth.uid()) and not private.is_cake_admin() then
+    raise exception 'Not authorized to respond to this quote';
+  end if;
+
+  update public.ticket_messages
+  set quote_data = jsonb_set(coalesce(quote_data, '{}'::jsonb), '{status}', to_jsonb(p_decision), true)
+  where id = p_message_id;
+
+  update public.tickets set updated_at = now() where id = v_ticket_id;
+end;
+$$;
+
 revoke all on function private.is_cake_staff() from public, anon;
 revoke all on function private.is_cake_admin() from public, anon;
 revoke all on function private.can_access_ticket_dept(text) from public, anon;
 revoke all on function private.can_access_ticket(uuid) from public, anon;
 revoke all on function public.is_cake_staff() from public, anon;
 revoke all on function public.get_my_staff_profile() from public, anon;
+revoke all on function public.respond_to_quote(uuid, text) from public, anon;
 
 grant usage on schema private to authenticated;
 grant execute on function private.is_cake_staff() to authenticated;
@@ -121,18 +167,29 @@ grant execute on function private.can_access_ticket_dept(text) to authenticated;
 grant execute on function private.can_access_ticket(uuid) to authenticated;
 grant execute on function public.is_cake_staff() to authenticated;
 grant execute on function public.get_my_staff_profile() to authenticated;
+grant execute on function public.respond_to_quote(uuid, text) to authenticated;
 
 alter table public.staff_members enable row level security;
+alter table public.studio_settings enable row level security;
 alter table public.tickets enable row level security;
 alter table public.ticket_messages enable row level security;
 
 revoke all on public.staff_members from anon, authenticated;
+revoke all on public.studio_settings from anon, authenticated;
 revoke all on public.tickets from anon, authenticated;
 revoke all on public.ticket_messages from anon, authenticated;
 
 grant select, insert, update, delete on public.staff_members to authenticated;
+grant select, insert, update, delete on public.studio_settings to authenticated;
 grant select, insert, update on public.tickets to authenticated;
 grant select, insert on public.ticket_messages to authenticated;
+
+-- Studio Settings RLS (Admin only, e.g. Discord Webhooks)
+drop policy if exists "Admins manage studio settings" on public.studio_settings;
+create policy "Admins manage studio settings" on public.studio_settings
+for all to authenticated
+using ((select private.is_cake_admin()))
+with check ((select private.is_cake_admin()));
 
 -- Staff Members RLS (Discord-like Admin Role Management)
 drop policy if exists "Staff can read own role and admins read all" on public.staff_members;
@@ -183,3 +240,31 @@ drop policy if exists "Ticket participants can reply" on public.ticket_messages;
 create policy "Ticket participants can reply" on public.ticket_messages
 for insert to authenticated
 with check (author_id = (select auth.uid()) and (select private.can_access_ticket(ticket_id)));
+
+-- Enable Supabase Realtime for live chat & ticket updates
+do $$
+begin
+  alter publication supabase_realtime add table public.tickets;
+exception when duplicate_object then null;
+end $$;
+
+do $$
+begin
+  alter publication supabase_realtime add table public.ticket_messages;
+exception when duplicate_object then null;
+end $$;
+
+-- Storage bucket for Ticket File & Reference Attachments
+insert into storage.buckets (id, name, public)
+values ('ticket-attachments', 'ticket-attachments', true)
+on conflict (id) do nothing;
+
+drop policy if exists "Authenticated users can upload ticket attachments" on storage.objects;
+create policy "Authenticated users can upload ticket attachments" on storage.objects
+for insert to authenticated
+with check (bucket_id = 'ticket-attachments');
+
+drop policy if exists "Public can read ticket attachments" on storage.objects;
+create policy "Public can read ticket attachments" on storage.objects
+for select to public
+using (bucket_id = 'ticket-attachments');
