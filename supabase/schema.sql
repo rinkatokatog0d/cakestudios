@@ -183,6 +183,10 @@ grant select, insert, update, delete on public.staff_members to authenticated;
 grant select, insert, update, delete on public.studio_settings to authenticated;
 grant select, insert, update on public.tickets to authenticated;
 grant select, insert on public.ticket_messages to authenticated;
+grant all on public.staff_members to service_role;
+grant all on public.studio_settings to service_role;
+grant all on public.tickets to service_role;
+grant all on public.ticket_messages to service_role;
 
 -- Studio Settings RLS (Admin only, e.g. Discord Webhooks)
 drop policy if exists "Admins manage studio settings" on public.studio_settings;
