@@ -8,6 +8,8 @@ const corsHeaders = {
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
 };
 
+const ROLE_ID = "1557459667427532811";
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") {
     return new Response("ok", { headers: corsHeaders });
@@ -35,7 +37,8 @@ Deno.serve(async (req) => {
 
     // 1. Send Discord Webhook Alerts (stored in public.studio_settings)
     let discordSent = 0;
-    const { data: settingsRows } = await adminClient
+    let discordStatus = 0;
+    const { data: settingsRows, error: settingsErr } = await adminClient
       .from("studio_settings")
       .select("key, value")
       .in("key", ["discord_webhook_all", "discord_webhook_gfx_motion"]);
@@ -58,13 +61,13 @@ Deno.serve(async (req) => {
 
     const discordEmbed = {
       username: "Cake Studios Portal",
-      content: "<@&1557459667427532811>",
-      allowed_mentions: { roles: ["1557459667427532811"] },
+      content: `<@&${ROLE_ID}>`,
+      allowed_mentions: { roles: [ROLE_ID] },
       embeds: [
         {
           title: `New Ticket #${shortId}: ${subject}`,
           description: preview_body ? String(preview_body).slice(0, 1000) : "New project request submitted.",
-          color: 16731533, // #FF4D8D hot pink
+          color: 16731533,
           fields: [
             { name: "Department", value: department, inline: true },
             { name: "Portal", value: "[Open Staff Inbox](https://cakestudios.pages.dev/portal.html)", inline: true },
@@ -79,9 +82,13 @@ Deno.serve(async (req) => {
       try {
         const res = await fetch(url, {
           method: "POST",
-          headers: { "Content-Type": "application/json" },
+          headers: {
+            "Content-Type": "application/json",
+            "User-Agent": "CakeStudios-Portal/1.0",
+          },
           body: JSON.stringify(discordEmbed),
         });
+        discordStatus = res.status;
         if (res.ok) discordSent++;
       } catch (_) {}
     }
@@ -132,7 +139,14 @@ Deno.serve(async (req) => {
     }
 
     return new Response(
-      JSON.stringify({ ok: true, discordSent, emailSent }),
+      JSON.stringify({
+        ok: true,
+        discordSent,
+        emailSent,
+        webhooksFound: webhookTargets.size,
+        discordStatus,
+        settingsError: settingsErr ? settingsErr.message : null,
+      }),
       { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } }
     );
   } catch (err) {
